@@ -1,0 +1,105 @@
+@using Syncfusion.EJ2
+@{
+    ViewData["Title"] = "OrganizePages";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    string serviceUrl = VirtualPathUtility.ToAbsolute("~/api/PdfViewer/");
+    object pageOrganizerSettings = new { showImageZoomingSlider = true };
+}
+
+@section ControlsSection{
+    <div class="control-section">
+        @Html.EJS().PdfViewer("pdfviewer").DocumentPath("https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf").ResourceUrl("https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib").DocumentLoad("documentLoad").PageOrganizerSettings(pageOrganizerSettings).Render()
+    </div>
+}
+
+@section Meta{
+                    <meta name="description" content="This example demonstrates the Organize Pages feature in ASP.NET MVC PDF Viewer control.Learn how it works and how to integrate it into your application."/>
+                }
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample showcases the page organization features of the PDF Viewer component, allowing users to effortlessly insert, delete, rearrange, copy, import, undo, redo, and rotate pages. Additionally, users can select all pages for collective adjustments and save changes instantly or download the edited document.</p>
+    </div>
+}
+@section Description{
+	
+    <div id="description">
+        <p>
+            This sample showcases the comprehensive page organization capabilities of the PDF Viewer component. The Page Organizer dialog opens automatically on document load, allowing users to insert, delete, rearrange, copy, import, rotate, and extract pages, with updates reflected in the viewer when changes are saved.
+        </p>
+
+        <p><strong>Key Features</strong></p>
+        <ul>
+            <li>Insert new pages to integrate additional content</li>
+            <li>Remove unnecessary pages to streamline document management</li>
+            <li>Rotate pages clockwise or counterclockwise to resolve orientation issues</li>
+            <li>Select all pages for uniform adjustments and modifications</li>
+            <li>Rearrange pages by dragging and dropping thumbnails to the desired position</li>
+            <li>Copy selected pages and duplicates are added next to the originals</li>
+            <li>Import external documents next to a selected thumbnail or at the start</li>
+            <li>Save As to download the modified PDF document</li>
+            <li>Zoom page thumbnails in or out using the slider or keyboard accessibility</li>
+            <li>Extract pages into separate files or a combined document</li>
+        </ul>
+        
+        <p><strong>Documentation Links</strong></p>
+        <ul>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/organize-pages/ui-interactions#copying-pdf-pages">Copy Pages</a></li>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/organize-pages/ui-interactions#inserting-new-pages">Insert Pages</a></li>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/organize-pages/ui-interactions#rearranging-pdf-pages">Reorder Pages</a></li>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/organize-pages/ui-interactions#deleting-pdf-pages">Remove Pages</a></li>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/organize-pages/ui-interactions#importing-a-pdf-document">Import Pages</a></li>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/organize-pages/ui-interactions#rotating-pdf-pages">Rotate Pages</a></li>
+        </ul>
+
+        <p><strong>More Resources</strong></p>
+        <ul>
+            <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET MVC PDF Viewer API Reference</a></li>
+            <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+        </ul>
+        </div>
+}
+@*custom code start*@
+<style>
+
+#pdfviewer {
+    display: block;
+    height: 641px;
+}
+
+#mobile-footer {
+    position: fixed;
+}
+</style>
+<script>
+    var isInitialLoading = true;
+    function documentLoad() {
+        var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+        if (isInitialLoading) {
+            viewer.isPageOrganizerOpen = true;
+            isInitialLoading = false;
+        } else {
+            viewer.isPageOrganizerOpen = false;
+        }
+    }
+
+    function change(args) {
+        var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+        if (args.checked) {
+            viewer.serviceUrl = '';
+        } else {
+            viewer.serviceUrl = '@serviceUrl';
+        }
+        viewer.dataBind();
+        viewer.load(viewer.documentPath, null);
+    }
+</script>
+@*custom code end*@
+@section Title{
+                    <title>ASP.NET MVC PDF Viewer Organize Pages Example - Syncfusion Demos </title> 
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>Example of Organize Pages in ASP.NET MVC PDF Viewer Control</h1>
+                }
+                

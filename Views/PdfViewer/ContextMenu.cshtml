@@ -1,0 +1,727 @@
+@using Syncfusion.EJ2
+@using Syncfusion.EJ2.DropDowns
+@{
+ViewData["Title"] = "ContextMenu";
+Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section ControlsSection{
+<div class="col-lg-9 control-section pdfviewer-control-section">
+    <div class="content-wrapper">
+        @Html.EJS().PdfViewer("pdfviewer").DocumentPath("https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf").ResourceUrl("https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib").CustomContextMenuSelect("customContextMenuSelect").CustomContextMenuBeforeOpen("customContextMenuBeforeOpen").DocumentLoad("documentLoad").TextSelectionEnd("textSelectionEnd").Render()
+    </div>
+</div>
+
+<div class="col-lg-3 pdfviewer-property-section">
+    <div class="pdfviewer-property-container">
+        <h5><b>Properties</b></h5>
+    </div>
+    <table style="width: 100%;">
+        <tbody>
+            <tr>
+                <td class="pdfviewer-contextmenu-checkbox-label">Hide Default Context Menu</td>
+                <td>
+                    @Html.EJS().CheckBox("hideDefaultMenu").Change("contextmenuHelper").Checked(false).Render()
+                </td>
+            </tr>
+            <tr>
+                <td class="pdfviewer-contextmenu-checkbox-label">Add Custom option at bottom</td>
+                <td>
+                    @Html.EJS().CheckBox("addCustomAtBottom").Change("contextmenuHelper").Checked(false).Render()
+                </td>
+            </tr>
+
+            <tr id="categorySelectsRow" style="display: none;">
+                <td colspan="2">
+                    <div class="pdfviewer-contextmenu-multiselect">
+                        <!-- Annotation Options MultiSelect -->
+                        <label class="pdfviewer-contextmenu-label">Annotation Options:</label>
+                        @Html.EJS().MultiSelect("annotationMenuSelect").DataSource(new List<object> {
+                        new { id = "lock_annotation", text = "Lock Annotation" },
+                        new { id = "unlock_annotation", text = "Unlock Annotation" }
+                        }).Fields(new Syncfusion.EJ2.DropDowns.MultiSelectFieldSettings { Text = "text", Value = "id" }).Value(new string[] { "lock_annotation", "unlock_annotation" }).Mode(VisualMode.CheckBox).ShowSelectAll(false).ShowDropDownIcon(true).Placeholder("Select annotation options").Change("handleCategoryChange").CssClass("e-outline").Render()
+
+                        <!-- Text Selection Options MultiSelect -->
+                        <label class="pdfviewer-contextmenu-label pdfviewer-contextmenu-category-label">Text Selection Options:</label>
+                        @Html.EJS().MultiSelect("textSelectionMenuSelect").DataSource(new List<object> {
+                        new { id = "search_in_google", text = "Search In Google" },
+                        new { id = "add_rectangle", text = "Add Rectangle" }
+                        }).Fields(new Syncfusion.EJ2.DropDowns.MultiSelectFieldSettings { Text = "text", Value = "id" }).Value(new string[] { "search_in_google", "add_rectangle" }).Mode(VisualMode.CheckBox).ShowSelectAll(false).ShowDropDownIcon(true).Placeholder("Select text selection options").Change("handleCategoryChange").CssClass("e-outline").Render()
+
+                        <!-- Form Fields Options MultiSelect -->
+                        <label class="pdfviewer-contextmenu-label pdfviewer-contextmenu-category-label">Form Fields Options:</label>
+                        @Html.EJS().MultiSelect("formFieldsMenuSelect").DataSource(new List<object> {
+                        new { id = "read_only_true", text = "Set Read Only" },
+                        new { id = "read_only_false", text = "Remove Read Only" }
+                        }).Fields(new Syncfusion.EJ2.DropDowns.MultiSelectFieldSettings { Text = "text", Value = "id" }).Value(new string[] { "read_only_true", "read_only_false" }).Mode(VisualMode.CheckBox).ShowSelectAll(false).ShowDropDownIcon(true).Placeholder("Select form fields options").Change("handleCategoryChange").CssClass("e-outline").Render()
+
+                        <!-- Apply Button -->
+                        @Html.EJS().Button("applyMenuBtn").Content("Customize").CssClass("e-primary pdfviewer-contextmenu-customize-button").Click("applyContextMenu").Render()
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+}
+
+@section Meta{
+<meta name="description" content="This example demonstrates the Context Menu feature in ASP.NET MVC PDF Viewer control.Learn how it works and how to integrate it into your application."/>
+}
+@section ActionDescription{
+<div id="action-description">
+    <p> Explore how to tailor context menus for PDF pages, annotations, and form fields in this sample.</p>
+</div>
+}
+@section Description{
+<div id="description">
+    <p>
+        This sample demonstrates the custom context menu capability of the Syncfusion ASP.NET MVC PDF Viewer, which
+        allows developers to extend the right-click menu with custom actions tailored to different selection
+        contexts. The sample renders a PDF Viewer with a properties panel providing checkboxes to hide the
+        default context menu and to display custom items at the bottom, along with categorized MultiSelect
+        dropdowns to configure which custom actions appear for annotations, text selections, and form fields.
+        When a user right-clicks on selected text, an annotation, or a form field, the appropriate custom menu
+        items are dynamically shown or hidden based on the current selection and configuration.
+    </p>
+
+    <p><strong>Key Features</strong></p>
+    <ul>
+        <li><strong>PDF Viewer rendering</strong> - Loads and displays PDF documents with full toolbar, navigation, text selection, text search, annotation, form fields, form designer, and page organizer support.</li>
+        <li><strong>Custom context menu items</strong> - Adds custom menu items such as Search In Google, Lock Annotation, Unlock Annotation, Add Rectangle, Set Read Only, and Remove Read Only via the <code>addCustomMenu</code> API.</li>
+        <li><strong>Hide default context menu</strong> - Provides a checkbox option to hide all built-in context menu items and show only the custom items.</li>
+        <li><strong>Custom items at bottom</strong> - Provides a checkbox option to append custom menu items at the bottom of the default context menu instead of replacing it.</li>
+        <li><strong>Add rectangle from text selection</strong> - Converts the bounds of the current text selection into a rectangle annotation on the active page.</li>
+        <li><strong>Lock and unlock annotations</strong> - Toggles the <code>isLock</code> property on selected annotations to prevent or allow further editing.</li>
+    </ul>
+
+    <p><strong>Documentation Links</strong></p>
+    <ul>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/getting-started">Getting Started with ASP.NET MVC PDF Viewer</a></li>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/how-to/custom-context-menu">Customize Context Menu</a></li>
+    </ul>
+
+    <p><strong>More Resources</strong></p>
+    <ul>
+        <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET MVC PDF Viewer API Reference</a></li>
+        <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+    </ul>
+</div>
+}
+@*custom code start*@
+<style>
+    #pdfviewer {
+        display: block;
+        height: 641px;
+    }
+
+    .pdfviewer-property-section {
+        padding: 20px 15px;
+    }
+
+    .pdfviewer-contextmenu-checkbox-label {
+        padding: 10px;
+    }
+
+    .pdfviewer-control-section {
+        border-right: 1px solid #D7D7D7;
+    }
+
+    .pdfviewer-property-container {
+        padding-bottom: 30px;
+    }
+
+    /* Context menu multiselect styles */
+    .pdfviewer-contextmenu-multiselect {
+        padding: 15px;
+    }
+
+    .pdfviewer-contextmenu-label {
+        display: block;
+        font-weight: 500;
+        margin: 10px 0 5px 0;
+        font-size: 13px;
+    }
+
+    .pdfviewer-contextmenu-category-label {
+        margin-top: 15px;
+    }
+
+    .pdfviewer-contextmenu-multiselect .e-multiselect,
+    .pdfviewer-contextmenu-multiselect .e-control-wrapper,
+    .pdfviewer-contextmenu-multiselect .e-input-group {
+        margin: 8px 0;
+        border-radius: 3px;
+    }
+
+    .pdfviewer-contextmenu-customize-button {
+        width: 100%;
+        margin-top: 15px;
+        padding: 8px 16px;
+        font-weight: 500;
+    }
+
+    #categorySelectsRow {
+        display: none;
+    }
+
+    .content-wrapper {
+        display: block;
+    }
+</style>
+
+<script type="text/javascript">
+    // ===== Menu Items Configuration =====
+    var menuItems = [
+        {
+            text: 'Search In Google',
+            id: 'search_in_google',
+            iconCss: 'e-icons e-de-ctnr-find'
+        },
+        {
+            text: 'Lock Annotation',
+            iconCss: 'e-icons e-lock',
+            id: 'lock_annotation'
+        },
+        {
+            text: 'Unlock Annotation',
+            iconCss: 'e-icons e-unlock',
+            id: 'unlock_annotation'
+        },
+        {
+            text: 'Add Rectangle',
+            iconCss: 'e-icons e-rectangle',
+            id: 'add_rectangle'
+        },
+        {
+            text: 'Set Read Only',
+            iconCss: 'e-icons e-lock',
+            id: 'read_only_true'
+        },
+        {
+            text: 'Remove Read Only',
+            iconCss: 'e-icons e-unlock',
+            id: 'read_only_false'
+        }
+    ];
+
+    // ===== State Management =====
+    var isInitialRender = true;
+    var lastTextSelectionBounds = [];
+    var lastTextSelectionPageNumber = 1;
+    var showCategorySelects = false;
+
+    // Category-based menu item IDs tracking
+    var annotationSelectedIds = ['lock_annotation', 'unlock_annotation'];
+    var textSelectionSelectedIds = ['search_in_google', 'add_rectangle'];
+    var formFieldsSelectedIds = ['read_only_true', 'read_only_false'];
+    var selectedMenuIds = [];
+
+    // ===== Document Load & Initialization =====
+    function documentLoad(arg) {
+        var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+        if (isInitialRender) {
+            var hideDefault = document.getElementById('hideDefaultMenu').checked;
+            var positionAtBottom = document.getElementById('addCustomAtBottom').checked;
+
+            if (!positionAtBottom) {
+                return;
+            }
+            var menuItemsToAdd = buildSelectedMenuItems(getActiveMenuIds());
+
+            pdfviewer.addCustomMenu(menuItemsToAdd, hideDefault, positionAtBottom);
+            isInitialRender = false;
+        }
+    }
+
+    // ===== Text Selection End Event =====
+    function textSelectionEnd(args) {
+        if (args && args.textBounds) {
+            lastTextSelectionBounds = args.textBounds || [];
+            lastTextSelectionPageNumber = args.pageNumber || 1;
+        }
+    }
+
+    // ===== Custom Context Menu Select Event =====
+    function customContextMenuSelect(args) {
+        var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+
+        switch (args.id) {
+            case 'search_in_google':
+                handleSearchInGoogle(pdfviewer, args);
+                break;
+            case 'add_rectangle':
+                addRectangleFromSelection(pdfviewer, args);
+                break;
+            case 'lock_annotation':
+                lockAnnotations(pdfviewer, args);
+                break;
+            case 'unlock_annotation':
+                unlockAnnotations(pdfviewer, args);
+                break;
+            case 'read_only_true':
+                setReadOnlyTrue(pdfviewer, args);
+                break;
+            case 'read_only_false':
+                setReadOnlyFalse(pdfviewer, args);
+                break;
+            default:
+                console.log("Menu item selected: " + args.id);
+                break;
+        }
+    }
+
+    // ===== Search Selected Text in Google =====
+    function handleSearchInGoogle(pdfviewer, args) {
+        var searchText = '';
+
+        // Try to get selected text from the viewer
+        if (pdfviewer.textSelectionModule && pdfviewer.textSelectionModule.isTextSelection) {
+            if (pdfviewer.textSelectionModule.selectionRangeArray && pdfviewer.textSelectionModule.selectionRangeArray.length > 0) {
+                for (var i = 0; i < pdfviewer.textSelectionModule.selectionRangeArray.length; i++) {
+                    var content = pdfviewer.textSelectionModule.selectionRangeArray[i].textContent;
+                    if (content && /\S/.test(content)) {
+                        searchText += content;
+                    }
+                }
+            }
+        }
+
+        if (searchText && searchText.trim()) {
+            window.open('https://www.google.com/search?q=' + encodeURIComponent(searchText), '_blank', 'noopener,noreferrer');
+        }
+    }
+
+    // ===== Add Rectangle from Text Selection =====
+    function addRectangleFromSelection(pdfviewer, args) {
+        if (!lastTextSelectionBounds || lastTextSelectionBounds.length === 0) {
+            return;
+        }
+
+        try {
+            var firstBound = lastTextSelectionBounds[0];
+            var lastBound = lastTextSelectionBounds[lastTextSelectionBounds.length - 1];
+
+            var left = Number(firstBound.left != null ? firstBound.left : (firstBound.x != null ? firstBound.x : 0));
+            var top = Number(firstBound.top != null ? firstBound.top : (firstBound.y != null ? firstBound.y : 0));
+            var right = Number(lastBound.right != null ? lastBound.right :
+                ((lastBound.left != null ? lastBound.left : (lastBound.x != null ? lastBound.x : 0)) + (lastBound.width != null ? lastBound.width : 0)));
+            var bottom = Number(lastBound.bottom != null ? lastBound.bottom :
+                ((lastBound.top != null ? lastBound.top : (lastBound.y != null ? lastBound.y : 0)) + (lastBound.height != null ? lastBound.height : 0)));
+
+            pdfviewer.annotation.addAnnotation('Rectangle', {
+                offset: { x: left, y: top },
+                pageNumber: pdfviewer.currentPageNumber,
+                width: Math.max(1, right - left),
+                height: Math.max(1, bottom - top)
+            });
+        } catch (error) {
+            console.error("Error adding rectangle annotation:", error);
+        }
+    }
+
+    // ===== Customize Context Menu Visibility Before Display =====
+    function customContextMenuBeforeOpen(args) {
+        var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+        var hideDefaultChecked = document.getElementById('hideDefaultMenu').checked;
+        var showCustomBottomChecked = document.getElementById('addCustomAtBottom').checked;
+
+        // ===== CASE 1: Add Custom is NOT checked - Show only DEFAULT Syncfusion menu =====
+        // When "Add Custom option at bottom" is unchecked, we don't customize anything
+        // Just let the default menu show
+        if (!showCustomBottomChecked) {
+            // If hide default is checked but custom is not, show nothing
+            if (hideDefaultChecked) {
+                args.cancel = true;
+            }
+            // Otherwise, show default menu (do nothing, let it show)
+            return;
+        }
+
+        // ===== CASE 2: Add Custom is checked - Show custom items based on context =====
+        if (showCustomBottomChecked) {
+            var isTextSelected = hasTextSelection(pdfviewer);
+            var hasAnnotations = getSelectedAnnotations(pdfviewer).length > 0;
+            var hasFormFields = getSelectedFormFields(pdfviewer).length > 0;
+
+            var customMenuIds = new Set([
+                'search_in_google',
+                'add_rectangle',
+                'lock_annotation',
+                'unlock_annotation',
+                'read_only_true',
+                'read_only_false'
+            ]);
+
+            // Hide default menu items if hideDefault is checked
+            if (hideDefaultChecked) {
+                for (var i = 0; i < args.ids.length; i++) {
+                    var id = args.ids[i];
+                    var element = document.getElementById(id);
+                    if (element && !customMenuIds.has(id)) {
+                        element.style.display = 'none';
+                    }
+                }
+            }
+
+            // ===== Show custom items based on context =====
+            for (var i = 0; i < args.ids.length; i++) {
+                var id = args.ids[i];
+                var element = document.getElementById(id);
+
+                if (!element) {
+                    continue;
+                }
+
+                // By default, hide all items
+                element.style.display = 'none';
+
+                try {
+                    // ===== TEXT SELECTION MODE - Show only text selection custom items =====
+                    if (isTextSelected) {
+                        if (id === 'search_in_google' && textSelectionSelectedIds.indexOf('search_in_google') !== -1) {
+                            element.style.display = 'block';
+                        }
+                        else if (id === 'add_rectangle' && textSelectionSelectedIds.indexOf('add_rectangle') !== -1) {
+                            element.style.display = 'block';
+                        }
+                        // Show default items only if hideDefault is NOT checked
+                        else if (!customMenuIds.has(id) && !hideDefaultChecked) {
+                            element.style.display = 'block';
+                        }
+                    }
+                    // ===== ANNOTATION MODE - Show only annotation custom items =====
+                    else if (hasAnnotations) {
+                        if ((id === 'lock_annotation' || id === 'unlock_annotation') &&
+                            annotationSelectedIds.indexOf(id) !== -1 &&
+                            shouldShowAnnotationAction(pdfviewer, id)) {
+                            element.style.display = 'block';
+                        }
+                        // Show default items only if hideDefault is NOT checked
+                        else if (!customMenuIds.has(id) && !hideDefaultChecked) {
+                            element.style.display = 'block';
+                        }
+                    }
+                    // ===== FORM FIELD MODE - Show only form field custom items =====
+                    else if (hasFormFields) {
+                        if ((id === 'read_only_true' || id === 'read_only_false') &&
+                            formFieldsSelectedIds.indexOf(id) !== -1 &&
+                            shouldShowReadOnlyAction(pdfviewer, id)) {
+                            element.style.display = 'block';
+                        }
+                        // Show default items only if hideDefault is NOT checked
+                        else if (!customMenuIds.has(id) && !hideDefaultChecked) {
+                            element.style.display = 'block';
+                        }
+                    }
+                    // ===== NO SELECTION - Show default items only =====
+                    else {
+                        if (!customMenuIds.has(id) && !hideDefaultChecked) {
+                            element.style.display = 'block';
+                        }
+                    }
+                } catch (error) {
+                    console.warn("Error processing menu item visibility:", id, error);
+                    element.style.display = 'none';
+                }
+            }
+        }
+    }
+
+    // ===== Helper Functions =====
+    function hasTextSelection(pdfviewer) {
+        return !!(pdfviewer.textSelectionModule && pdfviewer.textSelectionModule.isTextSelection);
+    }
+
+    function getSelectedAnnotations(pdfviewer) {
+        return (pdfviewer.selectedItems && pdfviewer.selectedItems.annotations) || [];
+    }
+
+    function getSelectedFormFields(pdfviewer) {
+        return (pdfviewer.selectedItems && pdfviewer.selectedItems.formFields) || [];
+    }
+
+    function shouldShowAnnotationAction(pdfviewer, id) {
+        var selectedAnnotations = getSelectedAnnotations(pdfviewer);
+        if (!selectedAnnotations.length) {
+            return false;
+        }
+
+        var isLockOption = id === 'lock_annotation';
+        var signatureTypes = new Set(['HandWrittenSignature', 'SignatureText', 'SignatureImage']);
+
+        for (var i = 0; i < selectedAnnotations.length; i++) {
+            var annotation = selectedAnnotations[i];
+            if (!annotation.annotationSettings) {
+                continue;
+            }
+
+            if (isLockOption && signatureTypes.has(annotation.shapeAnnotationType)) {
+                continue;
+            }
+
+            var isLocked = !!annotation.annotationSettings.isLock;
+            if (isLockOption ? !isLocked : isLocked) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function shouldShowReadOnlyAction(pdfviewer, id) {
+        var selectedFormFields = getSelectedFormFields(pdfviewer);
+        if (!selectedFormFields.length) {
+            return false;
+        }
+
+        var setReadOnly = id === 'read_only_true';
+        for (var i = 0; i < selectedFormFields.length; i++) {
+            var formField = selectedFormFields[i];
+            var isReadOnly = !!(formField.isReadonly !== null && formField.isReadonly !== undefined ? formField.isReadonly : formField.isReadOnly);
+            if (setReadOnly ? !isReadOnly : isReadOnly) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Lock selected annotations
+    function lockAnnotations(pdfviewer, args) {
+        try {
+            var selectedAnnotations = getSelectedAnnotations(pdfviewer);
+            if (!selectedAnnotations || selectedAnnotations.length === 0) {
+                args.cancel = false;
+                return;
+            }
+
+            var selectedAnnotationIds = new Set();
+            for (var j = 0; j < selectedAnnotations.length; j++) {
+                selectedAnnotationIds.add(selectedAnnotations[j].id || selectedAnnotations[j].uniqueKey);
+            }
+
+            if (pdfviewer.annotationCollection && pdfviewer.annotationCollection.length > 0) {
+                for (var i = 0; i < pdfviewer.annotationCollection.length; i++) {
+                    var annotationId = pdfviewer.annotationCollection[i].id || pdfviewer.annotationCollection[i].uniqueKey;
+
+                    if (!selectedAnnotationIds.has(annotationId)) {
+                        continue;
+                    }
+
+                    var annotation = pdfviewer.annotationCollection[i];
+                    var signatureTypes = new Set(['HandWrittenSignature', 'SignatureText', 'SignatureImage']);
+
+                    // Prevent locking signature types
+                    if (signatureTypes.has(annotation.shapeAnnotationType)) {
+                        console.log("Cannot lock signature annotations");
+                        continue;
+                    }
+
+                    annotation.annotationSettings = annotation.annotationSettings || {};
+                    annotation.annotationSettings.isLock = true;
+                    annotation.isCommentLock = true;
+                    pdfviewer.annotation.editAnnotation(annotation);
+                }
+            }
+            args.cancel = false;
+        } catch (error) {
+            console.error("Error locking annotation:", error);
+        }
+    }
+
+    // Unlock selected annotations
+    function unlockAnnotations(pdfviewer, args) {
+        try {
+            var selectedAnnotations = getSelectedAnnotations(pdfviewer);
+            if (!selectedAnnotations || selectedAnnotations.length === 0) {
+                args.cancel = false;
+                return;
+            }
+
+            var selectedAnnotationIds = new Set();
+            for (var j = 0; j < selectedAnnotations.length; j++) {
+                selectedAnnotationIds.add(selectedAnnotations[j].id || selectedAnnotations[j].uniqueKey);
+            }
+
+            if (pdfviewer.annotationCollection && pdfviewer.annotationCollection.length > 0) {
+                for (var i = 0; i < pdfviewer.annotationCollection.length; i++) {
+                    var annotationId = pdfviewer.annotationCollection[i].id || pdfviewer.annotationCollection[i].uniqueKey;
+
+                    if (!selectedAnnotationIds.has(annotationId)) {
+                        continue;
+                    }
+
+                    var annotation = pdfviewer.annotationCollection[i];
+                    annotation.annotationSettings = annotation.annotationSettings || {};
+                    annotation.annotationSettings.isLock = false;
+                    annotation.isCommentLock = false;
+                    pdfviewer.annotation.editAnnotation(annotation);
+                }
+            }
+            args.cancel = false;
+        } catch (error) {
+            console.error("Error unlocking annotation:", error);
+        }
+    }
+
+    // Make selected form fields read-only
+    function setReadOnlyTrue(pdfviewer, args) {
+        try {
+            var selectedFormFields = getSelectedFormFields(pdfviewer);
+            if (!selectedFormFields || selectedFormFields.length === 0) {
+                args.cancel = false;
+                return;
+            }
+
+            for (var i = 0; i < selectedFormFields.length; i++) {
+                var selectedFormField = selectedFormFields[i];
+                if (selectedFormField && pdfviewer.formDesignerModule) {
+                    pdfviewer.formDesignerModule.updateFormField(selectedFormField, {
+                        isReadOnly: true
+                    });
+                }
+            }
+            args.cancel = false;
+        } catch (error) {
+            console.error("Error setting form field to read-only:", error);
+        }
+    }
+
+    // Make selected form fields editable
+    function setReadOnlyFalse(pdfviewer, args) {
+        try {
+            var selectedFormFields = getSelectedFormFields(pdfviewer);
+            if (!selectedFormFields || selectedFormFields.length === 0) {
+                args.cancel = false;
+                return;
+            }
+
+            for (var i = 0; i < selectedFormFields.length; i++) {
+                var selectedFormField = selectedFormFields[i];
+                if (selectedFormField && pdfviewer.formDesignerModule) {
+                    pdfviewer.formDesignerModule.updateFormField(selectedFormField, {
+                        isReadOnly: false
+                    });
+                }
+            }
+            args.cancel = false;
+        } catch (error) {
+            console.error("Error setting form field to editable:", error);
+        }
+    }
+
+    // ===== Build Selected Menu Items =====
+    function buildSelectedMenuItems(selectedIds) {
+        var selected = new Set(selectedIds);
+        var items = [];
+
+        for (var i = 0; i < menuItems.length; i++) {
+            var item = menuItems[i];
+            if (item.id && selected.has(item.id)) {
+                items.push({
+                    text: item.text,
+                    id: item.id,
+                    iconCss: item.iconCss
+                });
+            }
+        }
+
+        return items;
+    }
+
+    // ===== Get Active Menu IDs =====
+    function getActiveMenuIds() {
+        var activeIds = [];
+        activeIds = activeIds.concat(annotationSelectedIds);
+        activeIds = activeIds.concat(textSelectionSelectedIds);
+        activeIds = activeIds.concat(formFieldsSelectedIds);
+        return activeIds;
+    }
+
+    // ===== Update context menu configuration based on checkbox changes =====
+    function contextmenuHelper(args) {
+        var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+        var hideDefault = document.getElementById('hideDefaultMenu').checked;
+        var positionAtBottom = document.getElementById('addCustomAtBottom').checked;
+
+        // Show/hide category selectors when positioning at bottom
+        var categoryRow = document.getElementById('categorySelectsRow');
+        if (categoryRow) {
+            categoryRow.style.display = positionAtBottom ? 'table-row' : 'none';
+            showCategorySelects = positionAtBottom;
+        }
+
+        // Important: restore right-click handling if adding custom items
+        if (positionAtBottom) {
+            pdfviewer.contextMenuOption = 'RightClick';
+            var activeIds = getActiveMenuIds();
+            var menuItemsToAdd = buildSelectedMenuItems(activeIds);
+            pdfviewer.addCustomMenu(menuItemsToAdd, hideDefault, true);
+        }
+        else {
+            pdfviewer.addCustomMenu([], hideDefault, false);
+            pdfviewer.contextMenuOption = hideDefault ? 'None' : 'RightClick';
+        }
+    }
+
+    // ===== Handle Category Change from MultiSelect =====
+    function handleCategoryChange() {
+        var annotationSelect = document.getElementById('annotationMenuSelect');
+        var textSelectionSelect = document.getElementById('textSelectionMenuSelect');
+        var formFieldsSelect = document.getElementById('formFieldsMenuSelect');
+
+        // Get values from multiselect components
+        if (annotationSelect && annotationSelect.ej2_instances && annotationSelect.ej2_instances[0]) {
+            annotationSelectedIds = annotationSelect.ej2_instances[0].value || [];
+        }
+        if (textSelectionSelect && textSelectionSelect.ej2_instances && textSelectionSelect.ej2_instances[0]) {
+            textSelectionSelectedIds = textSelectionSelect.ej2_instances[0].value || [];
+        }
+        if (formFieldsSelect && formFieldsSelect.ej2_instances && formFieldsSelect.ej2_instances[0]) {
+            formFieldsSelectedIds = formFieldsSelect.ej2_instances[0].value || [];
+        }
+    }
+
+    // ===== Apply Context Menu with Multiselect Customization =====
+    function applyContextMenu() {
+        handleCategoryChange();
+
+        var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+        var hideDefault = document.getElementById('hideDefaultMenu').checked;
+        var positionAtBottom = document.getElementById('addCustomAtBottom').checked;
+
+        if (!positionAtBottom) {
+            pdfviewer.addCustomMenu([], hideDefault, false);
+            pdfviewer.contextMenuOption = hideDefault ? 'None' : 'RightClick';
+            return;
+        }
+
+        // Important: custom context menus require right-click handling
+        pdfviewer.contextMenuOption = 'RightClick';
+
+        selectedMenuIds = [];
+        selectedMenuIds = selectedMenuIds.concat(annotationSelectedIds);
+        selectedMenuIds = selectedMenuIds.concat(textSelectionSelectedIds);
+        selectedMenuIds = selectedMenuIds.concat(formFieldsSelectedIds);
+
+        var menuItemsToAdd = buildSelectedMenuItems(selectedMenuIds);
+        pdfviewer.addCustomMenu(menuItemsToAdd, hideDefault, true);
+    }
+
+    // Initialize event listeners when page loads
+    document.addEventListener('DOMContentLoaded', function () {
+        var applyButton = document.getElementById('applyMenuBtn');
+        if (applyButton && applyButton.ej2_instances && applyButton.ej2_instances[0]) {
+            // Button is already configured with Click event in Razor
+        }
+    });
+
+</script>
+@*custom code end*@
+@section Title{
+<title>ASP.NET MVC PDF Viewer Context Menu Example - Syncfusion Demos</title>
+}
+@section Header{
+<h1 class='sb-sample-text'>Example of Context Menu in ASP.NET MVC PDF Viewer Control</h1>
+}

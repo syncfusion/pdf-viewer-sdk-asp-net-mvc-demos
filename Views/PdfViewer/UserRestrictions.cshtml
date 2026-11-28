@@ -1,0 +1,287 @@
+@using Syncfusion.EJ2
+@using Syncfusion.EJ2.DropDowns
+@{
+ViewData["Title"] = "UserRestrictions";
+Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+string serviceUrl = VirtualPathUtility.ToAbsolute("~/api/PdfViewer/");
+List<object> roles = new List<object>
+    {
+        new { text = "Ryan Hodson", value = "Admin" },
+        new { text = "Elton Stoneman", value = "User" },
+        new { text = "Cody Lindley", value = "ReadOnlyUser" }
+        };
+        ViewData["Roles"] = roles;
+    }
+
+    @section ControlsSection{
+    <div class="control-section" style="padding: 20px; background-color: #f4f6f9;">
+        <!-- Header / Role Picker -->
+        <div id="userRestrictionsHeader" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 16px 20px; background: #ffffff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border: 1px solid #e5e7eb; font-family: Inter;">
+            <div>
+                <div id="userRestrictionsRoleBadgeRow" style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+                    <span id="userRestrictionsRoleBadge" style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; text-align: center;">Admin</span>
+                    <span id="userRestrictionsRoleText" style="font-size: 13px; color: #6b7280;">Full access to create, view, edit, delete, and manage all annotations across the application.</span>
+                </div>
+            </div>
+            <div style="width: 240px;">
+                @Html.EJS().DropDownList("userRestrictionsRoleDropdown").DataSource((IEnumerable<object>)ViewData["Roles"]).Fields(new DropDownListFieldSettings { Text = "text", Value = "value" }).Value("Admin").PopupHeight("120px").Change("userRestrictionsRoleChange").Render()
+            </div>
+        </div>
+
+        <!-- PDF Viewer -->
+        <div style="background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.08); border: 1px solid #e5e7eb;">
+            @Html.EJS().PdfViewer("pdfviewer").DocumentPath("https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf").ResourceUrl("https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib").DocumentLoad("userRestrictionsDocumentLoad").Render()
+        </div>
+    </div>
+}
+
+@section Meta{
+                    <meta name="description" content="Understand how User-based Editing Restrictions works in ASP.NET MVC PDF Viewer control. This guide covers usage, configuration, and advanced customization."/>
+                }
+@section ActionDescription{
+<div id="action-description">
+    <p>This sample demonstrates role-based access control in the PDF Viewer. The <b>User</b> dropdown allows switching between <b>Admin</b>, <b>User</b>, and <b>Read-Only User</b> roles. When a document is loaded, the permissions associated with the selected role are applied dynamically to the viewer.</p>
+</div>
+}
+@section Description{
+   <div id="description">
+                <p>
+                    This sample demonstrates role-based access control in the PDF Viewer. A role dropdown switches between Admin, User, and Read-Only User roles, and permissions associated with the selected role are applied dynamically to the loaded document via PDF Viewer APIs such as <code>annotationSettings</code>, <code>formFieldCollections</code>, <code>toolbarSettings</code>, <code>enableDownload</code>, and <code>enablePageOrganizer</code>.
+                </p>
+                <p><strong>Key Features</strong></p>
+                <ul>
+                    <li>Role-based access control with Admin, User, and Read-Only User roles</li>
+                    <li>Admin: full access to annotations, form fields, text selection, page organization, download, and all toolbar actions</li>
+                    <li>User: can create annotations, edit only their own annotations, and reply to others' annotations</li>
+                    <li>Read-Only User: view-only access with annotation creation, form interactions, text selection, download, and page organization restricted</li>
+                    <li>Annotation lock and allowed interactions applied per role using <code>annotationSettings</code></li>
+                    <li>Form field read-only state toggled per role using <code>formDesignerModule.updateFormField</code></li>
+                    <li>Toolbar items customized per role using <code>toolbarSettings</code></li>
+                </ul>
+
+                <p><strong>Documentation Links</strong></p>
+                <ul>
+                    <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/forms/manage-form-fields/customize-form-fields">Form Field Settings</a></li>
+                    <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/toolbar-customization/primary-toolbar">Toolbar Customization</a></li>
+                </ul>
+                <p><strong>More Resources</strong></p>
+                <ul>
+                    <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET MVC PDF Viewer API Reference</a></li>
+                    <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+                </ul>
+            </div>
+}
+@*custom code start*@
+<style>
+    #pdfviewer {
+    display: block;
+    height: 641px;
+}
+</style>
+<script>
+    var userRestrictionsCurrentRole = 'Admin';
+
+    var userRestrictionsRoleInfo = {
+    Admin: {
+    badge: 'Admin',
+    badgeBg: '#dcfce7',
+    badgeColor: '#15803d',
+    text: 'Full access to create, view, edit, delete, and manage all annotations across the application.'
+    },
+    User: {
+    badge: 'User',
+    badgeBg: '#dbeafe',
+    badgeColor: '#1d4ed8',
+    text: 'Can create annotations, modify their own annotations, and reply to annotations created by others.'
+    },
+    ReadOnlyUser: {
+    badge: 'Read-Only User',
+    badgeBg: '#fef3c7',
+    badgeColor: '#b45309',
+    text: 'Can view annotations and PDFs but cannot create, edit, delete, or reply.'
+}
+};
+
+function userRestrictionsApplyRolePermissions(role) {
+var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+if (!viewer) {
+return;
+}
+var isAdmin = role === 'Admin';
+var isUser = role === 'User';
+var isReadOnlyUser = role === 'ReadOnlyUser';
+
+var dropdown = document.getElementById('userRestrictionsRoleDropdown').ej2_instances[0];
+var currentAuthor = dropdown && dropdown.text ? dropdown.text : '';
+
+// Configure default annotation settings
+viewer.annotationSettings = {
+author: currentAuthor
+};
+
+if (isReadOnlyUser) {
+var commentPanel = document.querySelector('.e-pv-comment-panel');
+if (commentPanel && commentPanel.style.display === 'block') {
+viewer.isCommandPanelOpen = true;
+viewer.isCommandPanelOpen = false;
+}
+}
+
+// Handle existing annotations
+if (viewer.annotationCollection) {
+viewer.annotationCollection.forEach(function (annotation) {
+if (annotation.annotationSettings) {
+var annotationAuthor = annotation.author || '';
+
+if (isAdmin) {
+annotation.annotationSettings = {
+author: currentAuthor,
+isLock: false
+};
+}
+else if (isUser)
+{
+    // User can only edit own annotations
+    annotation.annotationSettings = {
+    author: currentAuthor,
+    isLock: annotationAuthor !== currentAuthor,
+    allowedInteractions: ['None']
+    };
+}
+else
+{
+    // ReadOnly User
+    annotation.annotationSettings = {
+    isLock: true,
+    allowedInteractions: ['None']
+    };
+}
+
+if (viewer.annotation) {
+viewer.annotation.editAnnotation(annotation);
+}
+}
+});
+}
+
+// Form Field Permissions
+if (viewer.formFieldCollections) {
+viewer.formFieldCollections.forEach(function (field) {
+if (viewer.formDesignerModule) {
+viewer.formDesignerModule.updateFormField(field, {
+isReadOnly: !isAdmin
+});
+}
+});
+}
+
+// General Permissions
+if (isAdmin || isUser) {
+viewer.enableTextSelection = true;
+viewer.enableDownload = true;
+viewer.enablePageOrganizer = true;
+viewer.contextMenuOption = 'RightClick';
+}
+else
+{
+    // ReadOnlyUser
+    viewer.enableTextSelection = false;
+    viewer.enableDownload = false;
+    viewer.enablePageOrganizer = false;
+    viewer.contextMenuOption = 'None';
+
+    viewer.isFormDesignerToolbarVisible = false;
+
+    if (viewer.toolbarModule) {
+    viewer.toolbarModule.showAnnotationToolbar(false);
+}
+}
+
+// Toolbar Settings
+if (isAdmin || isUser) {
+    viewer.toolbarSettings = {
+        showTooltip: true,
+toolbarItems: [
+'OpenOption',
+'UndoRedoTool',
+'PageNavigationTool',
+'MagnificationTool',
+'PanTool',
+'SelectionTool',
+'CommentTool',
+'SubmitForm',
+'AnnotationEditTool',
+'FormDesignerEditTool',
+'SearchOption',
+'PrintOption',
+'DownloadOption'
+]
+};
+}
+else
+{
+    viewer.toolbarSettings = {
+    showTooltip: true,
+    toolbarItems: [
+    'OpenOption',
+    'PageNavigationTool',
+    'MagnificationTool',
+    'PanTool',
+    'PrintOption'
+    ]
+    };
+}
+
+viewer.dataBind();
+}
+
+function userRestrictionsUpdateHeader(role) {
+var info = userRestrictionsRoleInfo[role];
+if (!info) {
+return;
+}
+var badge = document.getElementById('userRestrictionsRoleBadge');
+var text = document.getElementById('userRestrictionsRoleText');
+if (badge) {
+badge.textContent = info.badge;
+badge.style.background = info.badgeBg;
+badge.style.color = info.badgeColor;
+}
+if (text) {
+text.textContent = info.text;
+}
+}
+
+function userRestrictionsDocumentLoad() {
+userRestrictionsApplyRolePermissions(userRestrictionsCurrentRole);
+}
+
+function userRestrictionsRoleChange(args) {
+var role = args.value;
+userRestrictionsCurrentRole = role;
+userRestrictionsUpdateHeader(role);
+userRestrictionsApplyRolePermissions(role);
+}
+
+function change(args) {
+var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+if (args.checked) {
+viewer.serviceUrl = '';
+}
+else
+{
+    viewer.serviceUrl = '@serviceUrl';
+}
+viewer.dataBind();
+viewer.load(viewer.documentPath, null);
+}
+</script>
+@*custom code end*@
+@section Title{
+                    <title>ASP.NET MVC PDF Viewer User-based Editing Restrictions - Syncfusion</title> 
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>Example of User-based Editing Restrictions in ASP.NET MVC PDF Viewer Control</h1>
+                }

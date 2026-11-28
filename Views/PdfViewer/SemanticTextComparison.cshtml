@@ -1,0 +1,821 @@
+@{
+    ViewData["Title"] = "SemanticTextComparison";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section ControlsSection {
+    <div class="control-section text-comparison">
+        <button id="text-comparison-mobile-upload-btn" class="e-btn e-outline text-comparison-mobile-upload-btn" type="button" aria-label="Upload files">
+            <span class="e-icons e-upload"></span>
+            Upload files
+        </button>
+
+        <div class="text-comparison-uploaders-section">
+            <div class="text-comparison-mobile-upload-header">
+                <button id="text-comparison-mobile-close-btn" class="e-btn e-outline text-comparison-mobile-close-btn e-icon-only" type="button" aria-label="Close file uploaders">
+                    <span class="e-icons e-close"></span>
+                </button>
+                <span>Upload files</span>
+            </div>
+
+            <div class="text-comparison-uploader" id="original-drop-area">
+                <div class="text-comparison-uploader-top-row">
+                    <button id="original-browse" class="text-comparison-file-button" type="button">Choose file</button>
+                    <span class="text-comparison-uploader-title">Original Document</span>
+                </div>
+                <div class="text-comparison-uploader-file-row">
+                    <span id="original-filename" class="text-comparison-uploader-filename">Supported document: PDF</span>
+                    <input type="file" id="original-file-uploader" class="text-comparison-file-input" accept=".pdf" />
+                    <button id="original-remove" class="text-comparison-remove-btn" type="button" aria-label="Remove original PDF" title="Remove file" style="display:none;">
+                        <span class="e-icons e-trash"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-comparison-uploader" id="modified-drop-area">
+                <div class="text-comparison-uploader-top-row">
+                    <button id="modified-browse" class="text-comparison-file-button" type="button">Choose file</button>
+                    <span class="text-comparison-uploader-title">Modified Document</span>
+                </div>
+                <div class="text-comparison-uploader-file-row">
+                    <span id="modified-filename" class="text-comparison-uploader-filename">Supported document: PDF</span>
+                    <input type="file" id="modified-file-uploader" class="text-comparison-file-input" accept=".pdf" />
+                    <button id="modified-remove" class="text-comparison-remove-btn" type="button" aria-label="Remove modified PDF" title="Remove file" style="display:none;">
+                        <span class="e-icons e-trash"></span>
+                    </button>
+                </div>
+            </div>
+
+            <button id="compare-btn" class="e-btn e-primary text-comparison-compare-btn" type="button" disabled>Compare</button>
+        </div>
+
+        <div id="comparer-container" style="width: 100%; height: 640px; background: #fff;"></div>
+    </div>
+}
+
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample showcases the <strong>Semantic Text Comparison</strong> feature of the PDF Viewer component, enabling users to compare two PDF documents and identify textual differences.</p>
+    </div>
+}
+
+@section Description {
+    <div id="description">
+                    <p>
+                        This sample demonstrates the pdf comparison, which enables side-by-side semantic text comparison of two PDF documents. Differences are categorized as added, deleted, or replaced, and are highlighted directly in the synchronized viewers with a consolidated differences panel for efficient navigation.
+                    </p>
+                    <p><strong>Key Features</strong></p>
+                    <ul>
+                        <li>Side-by-side comparison of original and modified PDF documents</li>
+                        <li>Synchronized viewers for simultaneous navigation, zoom, and scroll of both documents</li>
+                        <li>Differences panel listing all detected differences categorized as added, deleted, or replaced</li>
+                        <li>Intelligent, color-coded highlighting of textual differences within the documents</li>
+                    </ul>
+
+                    <p><strong>Documentation Links</strong></p>
+                    <ul>
+                        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/getting-started">Getting Started</a></li>
+                    </ul>
+                    <p><strong>More Resources</strong></p>
+                    <ul>
+                        <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html">PDF Viewer API Reference</a></li>
+                        <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+                    </ul>
+                </div>
+}
+
+<style>
+    .control-section.text-comparison {
+        position: relative;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .text-comparison {
+        --color-sf-content-bg-color: rgba(255, 255, 255);
+        --color-sf-content-bg-color-alt1: #f9fafb;
+        --color-sf-content-bg-color-alt2: #f3f4f6;
+        --color-sf-content-text-color: #111827;
+        --color-sf-content-text-color-alt3: #6b7280;
+        --color-sf-border-light: #e5e7eb;
+        --color-sf-primary-bg-color: #4f46e5;
+        --color-sf-primary-border-color: #4f46e5;
+        --color-sf-success-lighter: #f0fdf4;
+        --color-sf-danger-lighter: #fef2f2;
+    }
+
+    .text-comparison-uploaders-section {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 1.5%;
+        padding: 8px 4px 16px;
+        flex-wrap: wrap;
+        box-sizing: border-box;
+    }
+
+    .text-comparison-uploader {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 39%;
+        min-height: 72px;
+        padding: 10px 12px;
+        border: 1px dashed #d1d5db;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+
+    .text-comparison-uploader-top-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .text-comparison-uploader-file-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .text-comparison-uploader-title {
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .text-comparison-file-button {
+        padding: 4px 8px;
+        border: 1px solid #c8c8c8;
+        border-radius: 4px;
+        background: #fff;
+        color: inherit;
+        cursor: pointer;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .text-comparison-file-input {
+        display: none !important;
+    }
+
+    .text-comparison-uploader-filename {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .text-comparison-remove-btn {
+        flex: 0 0 auto;
+        padding: 2px;
+        border: 0;
+        background: transparent;
+        color: #666;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    .text-comparison-remove-btn:hover {
+        color: #c00;
+    }
+
+    .text-comparison-compare-btn {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        padding: 4px 8px;
+        gap: 10px;
+        min-width: 143px;
+        height: 32px;
+        width: 18%;
+        background: #4F46E5;
+        border: 1px solid #4F46E5;
+        border-radius: 6px;
+        color: #FFFFFF;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .text-comparison-compare-btn:hover {
+        background: #4338CA;
+        border-color: #4338CA;
+    }
+
+    .text-comparison-compare-btn:active {
+        background: #3730A3;
+        border-color: #3730A3;
+    }
+
+    .text-comparison-compare-btn:disabled {
+        background: #CCCCCC;
+        border-color: #CCCCCC;
+        cursor: not-allowed;
+        opacity: 1;
+    }
+
+    .text-comparison-mobile-upload-btn,
+    .text-comparison-mobile-upload-header {
+        display: none !important;
+    }
+
+    #comparer-container {
+        width: 100%;
+        height: 640px;
+    }
+
+    #comparer-container > * {
+        height: 100%;
+        min-height: 0;
+    }
+
+    #pdf-comparer-left,
+    #pdf-comparer-right,
+    #pdf-comparer-panel,
+    .original-viewer,
+    .modified-viewer,
+    .text-comparison-original-region,
+    .text-comparison-modified-region,
+    .text-comparison-difference-region {
+        min-height: 0;
+        box-sizing: border-box;
+    }
+
+    #pdf-comparer-left,
+    #pdf-comparer-right,
+    .original-viewer,
+    .modified-viewer,
+    .text-comparison-original-region,
+    .text-comparison-modified-region {
+        height: 100%;
+        overflow: auto;
+    }
+
+    #pdf-comparer-left,
+    #pdf-comparer-right {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    #pdf-comparer-panel,
+    .text-comparison-difference-region {
+        flex: 0 0 264px;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    #pdf-comparer-panel > button:first-child {
+        display: none !important;
+    }
+
+    #pdf-comparer-panel .e-panel-sidebar,
+    #pdf-comparer-panel .difference-panel-sidebar,
+    .text-comparison .e-panel-sidebar,
+    .text-comparison .difference-panel-sidebar {
+        display: none !important;
+    }
+
+    #pdf-comparer-panel .e-panel-wrapper,
+    .text-comparison .e-panel-wrapper {
+        min-height: 0;
+        height: 100%;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #pdf-comparer-panel .e-difference-panel-header,
+    .text-comparison .e-difference-panel-header {
+        align-items: center;
+        background: var(--color-sf-content-bg-color) !important;
+        border-bottom: 1px solid var(--color-sf-border-light) !important;
+        box-sizing: border-box;
+        display: flex;
+        min-height: 50px;
+        padding: 0 12px;
+        flex: 0 0 auto;
+    }
+
+    #pdf-comparer-panel .e-highlight-toggle-container,
+    .text-comparison .e-highlight-toggle-container {
+        display: flex !important;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+        min-height: 64px;
+        padding: 12px 16px;
+        box-sizing: border-box;
+        flex: 0 0 auto;
+    }
+
+    #pdf-comparer-panel .e-highlight-toggle-container label,
+    .text-comparison .e-highlight-toggle-container label {
+        margin: 0;
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--color-sf-content-text-color);
+    }
+
+    .text-comparison .e-checkbox-wrapper .e-frame.e-check,
+    .text-comparison .e-css.e-checkbox-wrapper .e-frame.e-check {
+        background-color: var(--color-sf-primary-bg-color);
+        border-color: var(--color-sf-primary-border-color);
+    }
+
+    .text-comparison .e-difference-card {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 8px;
+        overflow: hidden;
+        background: var(--color-sf-content-bg-color) !important;
+        border: 1px solid var(--color-sf-border-light) !important;
+        border-radius: 4px;
+        box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+    }
+
+    .text-comparison .e-diff-header-row,
+    .e-pv-text-comparison .e-pv-diff-header-row {
+        align-items: center;
+        background: var(--color-sf-content-bg-color-alt1) !important;
+        border-bottom: 1px solid var(--color-sf-border-light) !important;
+        box-sizing: border-box;
+        display: flex;
+        flex-shrink: 0;
+        height: 32px;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        padding: 0 8px;
+        width: 100%;
+    }
+
+    .text-comparison .e-diff-page-info {
+        color: var(--color-sf-content-text-color-alt3) !important;
+    }
+
+    .text-comparison .e-diff-old-text,
+    .text-comparison .e-diff-new-text,
+    .e-pv-text-comparison .e-pv-diff-old-text,
+    .e-pv-text-comparison .e-pv-diff-new-text {
+        box-sizing: border-box;
+        display: block;
+        font-size: 12px;
+        line-height: 16px;
+        margin: 0 8px 8px;
+        padding: 6px;
+        width: calc(100% - 16px);
+    }
+
+    .text-comparison .e-diff-old-text,
+    .e-pv-text-comparison .e-pv-diff-old-text {
+        background: var(--color-sf-danger-lighter) !important;
+    }
+
+    .text-comparison .e-diff-new-text,
+    .e-pv-text-comparison .e-pv-diff-new-text {
+        background: var(--color-sf-success-lighter) !important;
+    }
+
+    .text-comparison .e-diff-old-text del,
+    .e-pv-text-comparison .e-pv-diff-old-text del {
+        color: var(--color-sf-danger);
+        padding: 2px 4px;
+        text-decoration: line-through;
+    }
+
+    .text-comparison .e-diff-new-text .e-added,
+    .e-pv-text-comparison .e-pv-diff-new-text .e-pv-added {
+        color: rgb(24, 169, 85);
+        padding: 2px 4px;
+    }
+
+    #pdf-comparer-panel .e-differences-list,
+    .text-comparison .e-differences-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto !important;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+    }
+
+    #comparer-container .e-pv-viewer-container,
+    #comparer-container .e-pv-viewer,
+    #comparer-container .e-pv-pages,
+    #comparer-container .e-pv-scroll-view {
+        min-height: 0;
+        max-height: 100%;
+    }
+
+    @@media (max-width: 1023px) {
+        .control-section.text-comparison {
+            min-height: 0;
+        }
+
+        .text-comparison-mobile-upload-btn {
+            display: inline-flex !important;
+            width: fit-content;
+            min-height: 32px;
+            justify-content: flex-start;
+            margin: 0 0 8px 8px;
+            padding: 4px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            background: #fff;
+            color: #1f2937;
+            font-size: 12px;
+            box-sizing: border-box;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .text-comparison-mobile-upload-btn:hover {
+            border-color: #999;
+            background: #f9f9f9;
+        }
+
+        .text-comparison .text-comparison-uploaders-section {
+            display: none;
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+            padding: 0 0 12px;
+        }
+
+        .text-comparison.mobile-uploaders-open .text-comparison-mobile-upload-btn {
+            display: none !important;
+        }
+
+        .text-comparison.mobile-uploaders-open .text-comparison-uploaders-section {
+            display: flex;
+            min-height: 600px;
+            gap: 16px;
+            padding: 16px;
+            border: 1px solid #e5e7eb;
+            background: #fff;
+            box-sizing: border-box;
+        }
+
+        .text-comparison-mobile-upload-header {
+            align-items: center;
+            gap: 12px;
+            width: calc(100% + 32px);
+            min-height: 52px;
+            margin: 0 -16px;
+            padding: 0 16px;
+            border-bottom: 1px solid #e5e7eb;
+            box-sizing: border-box;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .text-comparison.mobile-uploaders-open .text-comparison-mobile-upload-header {
+            display: flex !important;
+        }
+
+        .text-comparison .text-comparison-uploader {
+            width: 100%;
+            max-width: none;
+            min-height: 0;
+            margin: 0;
+            padding: 0;
+            gap: 4px;
+            border: 0;
+        }
+
+        .text-comparison .text-comparison-uploader-top-row {
+            position: relative;
+            display: block;
+            height: 22px;
+        }
+
+        .text-comparison .text-comparison-uploader-title {
+            display: block;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 22px;
+        }
+
+        .text-comparison .text-comparison-file-button {
+            position: absolute;
+            z-index: 1;
+            top: 30px;
+            left: 0;
+            width: 95%;
+            height: 37px;
+            padding: 4px 8px;
+            margin: 10px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .text-comparison .text-comparison-uploader-file-row {
+            min-height: 94px;
+            padding: 48px 18px 10px;
+            border: 1px dashed #d1d5db;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .text-comparison .text-comparison-compare-btn {
+            width: 95%;
+            margin: auto 10px 10px;
+            min-width: 0;
+            flex: 0 0 37px;
+            font-size: 16px;
+        }
+
+        .text-comparison.mobile-uploaders-open #comparer-container {
+            display: none;
+        }
+
+        .text-comparison.mobile-uploaders-open #action-description,
+        .text-comparison.mobile-uploaders-open #description {
+            display: none;
+        }
+    }
+</style>
+
+@section PreScripts {
+    <script>
+        (function () {
+            var pdfComparerLibUrl = 'https://cdn.syncfusion.com/ej2/34.2.4/dist/ej2-pdfviewer-lib';
+            var pdfComparerScriptLoaded = false;
+            var pdfComparerScriptLoading = false;
+
+            function ensurePdfComparerLib() {
+                if (window.ej && window.ej.pdfviewer && window.ej.pdfviewer.PdfComparer) {
+                    return Promise.resolve();
+                }
+                if (pdfComparerScriptLoaded) {
+                    return new Promise(function (resolve) {
+                        var checkInterval = setInterval(function () {
+                            if (window.ej && window.ej.pdfviewer && window.ej.pdfviewer.PdfComparer) {
+                                clearInterval(checkInterval);
+                                resolve();
+                            }
+                        }, 50);
+                    });
+                }
+                if (pdfComparerScriptLoading) {
+                    return new Promise(function (resolve) {
+                        var wait = setInterval(function () {
+                            if (pdfComparerScriptLoaded) {
+                                clearInterval(wait);
+                                resolve();
+                            }
+                        }, 50);
+                    });
+                }
+                pdfComparerScriptLoading = true;
+                return new Promise(function (resolve, reject) {
+                    var script = document.createElement('script');
+                    script.src = pdfComparerLibUrl + '/index.js';
+                    script.async = true;
+                    script.onload = function () {
+                        pdfComparerScriptLoaded = true;
+                        pdfComparerScriptLoading = false;
+                        resolve();
+                    };
+                    script.onerror = function (error) {
+                        pdfComparerScriptLoading = false;
+                        reject(error);
+                    };
+                    document.head.appendChild(script);
+                });
+            }
+
+            window.ensurePdfComparerLib = ensurePdfComparerLib;
+
+            window.onOriginalSelect = function (args) {
+                window.dispatchEvent(new CustomEvent('semantic-text-comparison-file-selected', {
+                    detail: { args: args, isOriginal: true }
+                }));
+            };
+
+            window.onModifiedSelect = function (args) {
+                window.dispatchEvent(new CustomEvent('semantic-text-comparison-file-selected', {
+                    detail: { args: args, isOriginal: false }
+                }));
+            };
+        })();
+    </script>
+}
+
+@section Scripts {
+    <script>
+        var DEFAULT_ORIGINAL_DOC = 'https://cdn.syncfusion.com/content/pdf/original-document.pdf';
+        var DEFAULT_MODIFIED_DOC = 'https://cdn.syncfusion.com/content/pdf/modified-document.pdf';
+        var RESOURCE_URL = 'https://cdn.syncfusion.com/ej2/34.2.4/dist/ej2-pdfviewer-lib';
+        var state = {
+            originalFile: null,
+            modifiedFile: null,
+            originalFilePath: DEFAULT_ORIGINAL_DOC,
+            modifiedFilePath: DEFAULT_MODIFIED_DOC
+        };
+        var pdfComparer = null;
+        var originalUploader = null;
+        var modifiedUploader = null;
+
+        function getUploader(id) {
+            var input = document.getElementById(id);
+            return input ? input.ej2_instances ? input.ej2_instances[0] : null : null;
+        }
+
+        function updateCompareButton() {
+            var button = document.getElementById('compare-btn');
+            if (button) {
+                button.disabled = !(state.originalFile && state.modifiedFile);
+            }
+        }
+
+        function refreshFileRow(isOriginal) {
+            var file = isOriginal ? state.originalFile : state.modifiedFile;
+            var nameElement = document.getElementById(isOriginal ? 'original-filename' : 'modified-filename');
+            var removeButton = document.getElementById(isOriginal ? 'original-remove' : 'modified-remove');
+            var dropArea = document.getElementById(isOriginal ? 'original-drop-area' : 'modified-drop-area');
+            if (file) {
+                nameElement.textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+                removeButton.style.display = 'inline-flex';
+                dropArea.classList.add('text-comparison-has-file');
+            } else {
+                nameElement.textContent = 'Supported document: PDF';
+                removeButton.style.display = 'none';
+                dropArea.classList.remove('text-comparison-has-file');
+            }
+        }
+
+        function fileToDataUrl(file) {
+            return new Promise(function (resolve, reject) {
+                var reader = new FileReader();
+                reader.onload = function () { resolve(reader.result); };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removeFile(isOriginal) {
+            if (isOriginal) {
+                state.originalFile = null;
+                state.originalFilePath = DEFAULT_ORIGINAL_DOC;
+                if (originalUploader) {
+                    originalUploader.clearAll();
+                }
+            } else {
+                state.modifiedFile = null;
+                state.modifiedFilePath = DEFAULT_MODIFIED_DOC;
+                if (modifiedUploader) {
+                    modifiedUploader.clearAll();
+                }
+            }
+            refreshFileRow(isOriginal);
+            updateCompareButton();
+        }
+
+        function handleNativeFileChange(file, isOriginal) {
+            if (!file) {
+                return;
+            }
+
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                alert('Please select a valid PDF file.');
+                if (isOriginal && originalUploader) {
+                    originalUploader.clearAll();
+                } else if (!isOriginal && modifiedUploader) {
+                    modifiedUploader.clearAll();
+                }
+                return;
+            }
+
+            fileToDataUrl(file).then(function (fileDataUrl) {
+                if (isOriginal) {
+                    state.originalFile = file;
+                    state.originalFilePath = fileDataUrl;
+                } else {
+                    state.modifiedFile = file;
+                    state.modifiedFilePath = fileDataUrl;
+                }
+
+                refreshFileRow(isOriginal);
+                updateCompareButton();
+            }).catch(function (error) {
+                console.error('Error reading the PDF file:', error);
+                alert('Unable to read the PDF file. Please try again.');
+            });
+        }
+
+        function handleUploaderSelection(args, isOriginal) {
+            var fileData = args.filesData && args.filesData[0];
+            handleNativeFileChange(fileData ? fileData.rawFile : null, isOriginal);
+        }
+
+        function handleCompare() {
+            if (!state.originalFile || !state.modifiedFile) {
+                alert('Please select both Original and Modified PDF files before comparing.');
+                return;
+            }
+            try {
+                document.querySelector('.control-section.text-comparison').classList.remove('mobile-uploaders-open');
+                if (pdfComparer && typeof pdfComparer.compare === 'function') {
+                    pdfComparer.compare(state.originalFilePath, state.modifiedFilePath);
+                }
+            } catch (error) {
+                console.error('Error comparing documents:', error);
+                alert('Error comparing the PDF documents. Please try again.');
+            }
+        }
+
+        function initializeComparer() {
+            var container = document.getElementById('comparer-container');
+            if (!container) {
+                console.error('Comparer container element not found');
+                return;
+            }
+
+            window.ensurePdfComparerLib().then(function () {
+                try {
+                   pdfComparer = new ej.pdfviewer.PdfComparer( { originalDocumentPath: state.originalFilePath, modifiedDocumentPath: state.modifiedFilePath, resourceUrl: RESOURCE_URL, comparisonOptions: { beforeColor: '#FF0000', afterColor: '#00FF00', beforeColorOpacity: 0.4, afterColorOpacity: 0.4, enableHighlights: true }, enableDifferencePanel: true, enableSyncScrolling: true } );
+                    return pdfComparer.appendTo('#comparer-container');
+                } catch (error) {
+                    console.error('Error initializing PdfComparer:', error);
+                }
+            }).catch(function (error) {
+                console.error('Failed to load ej2-pdfviewer-lib:', error);
+            });
+        }
+
+        function bindUploader(inputId, browseId, uploader, isOriginal) {
+            var browseButton = document.getElementById(browseId);
+            var input = document.getElementById(inputId);
+            if (browseButton) {
+                browseButton.addEventListener('click', function () {
+                    if (input) {
+                        input.click();
+                    }
+                });
+            }
+            if (input) {
+                input.addEventListener('change', function (event) {
+                    if (event.target && event.target.files && event.target.files[0]) {
+                        handleNativeFileChange(event.target.files[0], isOriginal);
+                    }
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            bindUploader('original-file-uploader', 'original-browse', originalUploader, true);
+            bindUploader('modified-file-uploader', 'modified-browse', modifiedUploader, false);
+
+            document.getElementById('original-remove').addEventListener('click', function () { removeFile(true); });
+            document.getElementById('modified-remove').addEventListener('click', function () { removeFile(false); });
+            document.getElementById('compare-btn').addEventListener('click', handleCompare);
+            document.getElementById('text-comparison-mobile-upload-btn').addEventListener('click', function () {
+                document.querySelector('.control-section.text-comparison').classList.add('mobile-uploaders-open');
+            });
+            document.getElementById('text-comparison-mobile-close-btn').addEventListener('click', function () {
+                document.querySelector('.control-section.text-comparison').classList.remove('mobile-uploaders-open');
+            });
+
+            window.addEventListener('semantic-text-comparison-file-selected', function (event) {
+                handleUploaderSelection(event.detail.args, event.detail.isOriginal);
+            });
+
+            refreshFileRow(true);
+            refreshFileRow(false);
+            updateCompareButton();
+            initializeComparer();
+        });
+
+        window.addEventListener('beforeunload', function () {
+            if (pdfComparer && typeof pdfComparer.destroy === 'function') {
+                pdfComparer.destroy();
+            }
+        });
+    </script>
+}
+
+@section Title{
+    <title>ASP.NET MVC PDF Viewer Semantic Text Comparison - Syncfusion</title>
+}
+
+@section Meta{
+    <meta name="description" content="This demo shows how to use Semantic Text Comparison in ASP.NET MVC PDF Viewer control, including setup, configuration, and real-world implementation tips." />
+}
+
+@section Header{
+    <h1 class='sb-sample-text'>Example of Semantic Text Comparison in ASP.NET MVC PDF Viewer Control</h1>
+}

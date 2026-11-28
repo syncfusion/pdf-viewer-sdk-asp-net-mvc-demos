@@ -1,0 +1,784 @@
+@using Syncfusion.EJ2
+@using Syncfusion.EJ2.Navigations
+@using Syncfusion.EJ2.PdfViewer
+@{
+    ViewData["Title"] = "PdfNavigation";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section ControlsSection{
+    <div class="control-pane">
+        <div class="control-section">
+            <div class="e-pv-navigation-layout">
+                <div class="e-pv-navigation-main">
+                    <div class="e-pdf-toolbar">
+                        @Html.EJS().Toolbar("topToolbar").Clicked("handleToolbarClick").Items(new List<ToolbarItem> {
+                        new ToolbarItem { Id = "open_option", Type = ItemType.Button, PrefixIcon = "e-icons e-folder", TooltipText = "Open", Align = ItemAlign.Left },
+                        new ToolbarItem { Type = ItemType.Separator, Align = ItemAlign.Left },
+                        new ToolbarItem { Id = "first_page", Type = ItemType.Button, PrefixIcon = "e-icons e-first-page", TooltipText = "First Page", Align = ItemAlign.Left },
+                        new ToolbarItem { Id = "previous_page", Type = ItemType.Button, PrefixIcon = "e-icons e-chevron-left", TooltipText = "Previous Page", Align = ItemAlign.Left },
+                        new ToolbarItem { Id = "next_page", Type = ItemType.Button, PrefixIcon = "e-icons e-chevron-right", TooltipText = "Next Page", Align = ItemAlign.Left },
+                        new ToolbarItem { Id = "last_page", Type = ItemType.Button, PrefixIcon = "e-icons e-last-page", TooltipText = "Last Page", Align = ItemAlign.Left },
+                        new ToolbarItem { Type = ItemType.Separator, Align = ItemAlign.Left },
+                        new ToolbarItem { Type = ItemType.Input, Template = "<input type='text' id='currentPage' class='e-pv-current-page-number' />", TooltipText = "Page Number", Align = ItemAlign.Left },
+                        new ToolbarItem { Template = "<div style='margin:0px 6px;font-size:13px;color:#666'><span id='totalPage'>of 0</span></div>", TooltipText = "Page Number", Align = ItemAlign.Left },
+                        new ToolbarItem { Type = ItemType.Separator, Align = ItemAlign.Left },
+                        new ToolbarItem { Id = "zoom_out", Type = ItemType.Button, PrefixIcon = "e-icons e-circle-remove", TooltipText = "Zoom Out", Align = ItemAlign.Left },
+                        new ToolbarItem { Id = "zoom_in", Type = ItemType.Button, PrefixIcon = "e-icons e-circle-add", TooltipText = "Zoom In", Align = ItemAlign.Left },
+                        new ToolbarItem { Id = "fit_page", Type = ItemType.Button, PrefixIcon = "e-icons e-pv-fit-page-icon", TooltipText = "Fit Page", Align = ItemAlign.Left },
+                        new ToolbarItem { Type = ItemType.Separator, Align = ItemAlign.Left },
+                        new ToolbarItem { Id = "selection_tool", Type = ItemType.Button, PrefixIcon = "e-icons e-mouse-pointer", TooltipText = "Selection", Align = ItemAlign.Left },
+                        new ToolbarItem { Id = "pan_tool", Type = ItemType.Button, PrefixIcon = "e-icons e-pan", TooltipText = "Pan", Align = ItemAlign.Left },
+                        new ToolbarItem { Id = "text_search", Type = ItemType.Button, PrefixIcon = "e-icons e-search", TooltipText = "Search", Align = ItemAlign.Right }
+                        }).CssClass("e-pv-toolbar").Render()
+                    </div>
+
+                    <div id="textSearchToolbar" style="display:none">
+                        <div class="e-pv-search-bar" id="pv_search_box" style="right:0px">
+                            <div class="e-pv-search-bar-elements" id="pv_search_box_elements">
+                                <div class="e-input-group e-pv-search-input" id="pv_search_input_container">
+                                    <input class="e-input" id="pv_search_input" type="text" placeholder="Find in document" aria-label="Find in document" onkeypress="searchInputKeypressed(event)" oninput="searchInputChanged()" />
+                                    <span class="e-input-group-icon e-input-search-group-icon e-icons e-search" id="pv_search_box_icon" onclick="searchClickHandler()"></span>
+                                </div>
+                                <button class="e-btn e-icon-btn e-pv-search-btn e-icons e-chevron-left" id="pv_prev_occurrence" type="button" aria-label="Previous Search text" onclick="previousTextSearch()">
+                                    <span class="e-pv-icon-search e-pv-prev-search-icon" id="pv_prev_occurrenceIcon"></span>
+                                </button>
+                                <button class="e-btn e-icon-btn e-pv-search-btn e-icons e-chevron-right" id="pv_next_occurrence" type="button" aria-label="Next Search text" onclick="nextTextSearch()">
+                                    <span class="e-pv-icon-search e-pv-next-search-icon" id="pv_next_occurrenceIcon"></span>
+                                </button>
+                            </div>
+                            <div class="e-pv-match-case-container" id="pv_match_case_container">
+                                <div>
+                                    <label for="pv_match_case">
+                                        <input id="pv_match_case" type="checkbox" onclick="matchCaseChanged(event)" />
+                                        <span class="e-ripple-container" data-ripple="true"></span>
+                                        <span id="pv_checkboxSpan" class="e-icons e-frame"></span>
+                                        <span class="e-label">Match case</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="e-pv-viewer-host">
+                        @Html.EJS().PdfViewer("pdfviewer").EnableToolbar(false).EnableNavigationToolbar(false).EnablePageOrganizer(false).DocumentPath("https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf").ResourceUrl("https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib").DocumentLoad("documentLoaded").PageChange("pageChanged").ZoomChange("zoomChanged").Created("created").Render()
+                    </div>
+                </div>
+
+                <div class="e-pv-bookmarks-panel">
+                    <div class="e-pv-bookmarks-header">Bookmarks</div>
+                    <div class="e-pv-bookmarks-content">
+                        <div id="bookmarksSummary" class="e-pv-bookmarks-summary" style="display:none">
+                            Total Bookmarks: <strong id="bookmarksCount">0</strong>
+                        </div>
+                        <div id="bookmarksListHost" class="e-pv-bookmarks-list-host" style="display:none">
+                            <div id="bookmark_listview" class="e-list-template bookmarks-listview"></div>
+                        </div>
+                        <div id="bookmarksEmpty" class="e-pv-bookmarks-empty">
+                            <p class="e-pv-bookmarks-empty-title">No bookmarks found</p>
+                            <p class="e-pv-bookmarks-empty-subtitle">This PDF does not contain any navigable bookmarks.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <input type="file" id="fileUpload" accept=".pdf" style="display:none" />
+        </div>
+    </div>
+}
+
+@section Meta{
+                    <meta name="description" content="This demo shows how to use Programmatic Navigation in ASP.NET MVC PDF Viewer control, including setup, configuration, and real-world implementation tips."/>
+                }
+
+@section ActionDescription{
+    <div id="action-description">
+        <p>
+            This sample demonstrates the programmatic PDF navigation features of
+            the PDF Viewer. Bookmarks are extracted from the PDF and displayed in
+            a custom side panel to enable direct navigation. The sample also
+            showcases programmatic text search with automatic page navigation,
+            programmatic zoom in/out, and enabling text interactions.
+        </p>
+    </div>
+}
+
+@section Description{
+     <div id="description">
+                <p>
+                    This sample demonstrates programmatic PDF navigation capabilities of the PDF Viewer component with a custom toolbar implementation. It covers programmatic bookmark retrieval and navigation, page navigation, text search, magnification, and text interaction modes.
+                </p>
+
+                <p><strong>Key Features</strong></p>
+                <ul>
+                    <li>Retrieve bookmarks programmatically using <code>viewer.bookmark.getBookmarks()</code> and render them in a custom side panel</li>
+                    <li>Navigate to a bookmark destination on click using <code>viewer.bookmark.goToBookmark</code></li>
+                    <li>Programmatic page navigation: first, previous, next, last, and jump-to-page via the navigation module</li>
+                    <li>Programmatic text search with <code>viewer.textSearch.searchText</code>, including next, previous, and cancel</li>
+                    <li>Programmatic magnification: zoom in, zoom out, and fit-to-page via the <code>magnification</code> module</li>
+                    <li>Switch interaction modes between Text Selection and Pan using <code>viewer.interactionMode</code></li>
+                    <li>Open custom PDF files via a programmatically created file input</li>
+                </ul>
+
+                <p><strong>Documentation Links</strong></p>
+                <ul>
+                    <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/interactive-pdf-navigation/bookmark">Bookmark Navigation</a></li>
+                    <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/magnification">Magnification</a></li>
+                    <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/text-search">Text Search Navigation</a></li>
+                    <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/interactive-pdf-navigation">Page Navigation</a></li>
+                </ul>
+
+                <p><strong>More Resources</strong></p>
+                <ul>
+                    <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET MVC PDF Viewer API Reference</a></li>
+                    <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+                </ul>
+            </div>
+}
+
+<style>
+    .control-section {
+        width: 100%;
+    }
+
+    @@font-face {
+        font-family: "pV-icons";
+        font-style: normal;
+        font-weight: normal;
+        src: url(data:application/x-font-ttf;charset=utf-8;base64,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ZWd1bGFyY3VzdG9tLXRvb2xiYXJbMTkwOF1jdXN0b20tdG9vbGJhclsxOTA4XVZlcnNpb24gMS4wY3VzdG9tLXRvb2xiYXJbMTkwOF1Gb250IGdlbmVyYXRlZCB1c2luZyBTeW5jZnVzaW9uIE1ldHJvIFN0dWRpb3d3dy5zeW5jZnVzaW9uLmNvbQAgAGMAdQBzAHQAbwBtAC0AdABvAG8AbABiAGEAcgBbADEAOQAwADgAXQBSAGUAZwB1AGwAYQByAGMAdQBzAHQAbwBtAC0AdABvAG8AbABiAGEAcgBbADEAOQAwADgAXQBjAHUAcwB0AG8AbQAtAHQAbwBvAGwAYgBhAHIAWwAxADkAMAA4AF0AVgBlAHIAcwBpAG8AbgAgADEALgAwAGMAdQBzAHQAbwBtAC0AdABvAG8AbABiAGEAcgBbADEAOQAwADgAXQBGAG8AbgB0ACAAZwBlAG4AZQByAGEAdABlAGQAIAB1AHMAaQBuAGcAIABTAHkAbgBjAGYAdQBzAGkAbwBuACAATQBlAHQAcgBvACAAUwB0AHUAZABpAG8AdwB3AHcALgBzAHkAbgBjAGYAdQBzAGkAbwBuAC4AYwBvAG0AAAAAAgAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAQIBAwEEAQUBBgEHAQgBCQEKAQsBDAENAQ4BDwAIVG9wLWljb24LZG93bi1hcnJvdzIKUFZfWm9vbW91dAlQVl9ab29taW4LUFZfRG93bmxvYWQLUFZfQm9va21hcmsJUFZfU2VhcmNoCFBWX1ByaW50C1BWX1ByZXZpb3VzB1BWX05leHQIUFZfQ2xvc2UMUFZfRml0VG9QYWdlB1BWX09wZW4AAA==) format('truetype');
+    }
+
+
+    .e-pv-navigation-layout {
+        display: flex;
+        gap: 0;
+        height: 640px;
+    }
+
+    .e-pv-navigation-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .e-pdf-toolbar {
+        width: 100%;
+        flex-shrink: 0;
+    }
+
+    .e-pv-viewer-host {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    #pdfviewer {
+        display: block;
+        height: 100%;
+    }
+
+    .e-pv-current-page-number {
+        width: 46px;
+        height: 28px;
+        text-align: center;
+    }
+
+    .e-pv-fit-page-icon::before {
+        content: '\e91b';
+        font-family: "pV-icons";
+    }
+
+    .e-pv-bookmarks-panel {
+        width: 300px;
+        border-left: 1px solid #e0e0e0;
+        display: flex;
+        flex-direction: column;
+        background-color: #fafafa;
+    }
+
+    .e-pv-bookmarks-header {
+        padding: 16px;
+        border-bottom: 1px solid #e0e0e0;
+        background-color: #ffffff;
+        font-weight: 600;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .e-pv-bookmarks-content {
+        flex: 1;
+        overflow: hidden;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .e-pv-bookmarks-summary {
+        font-size: 13px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 12px;
+        padding: 8px 0;
+        flex-shrink: 0;
+    }
+
+    .e-pv-bookmarks-list-host {
+        flex: 1;
+        overflow: auto;
+        min-height: 0;
+    }
+
+    .e-pv-bookmarks-empty {
+        text-align: center;
+        color: #666;
+        padding: 24px 12px;
+        font-size: 13px;
+    }
+
+    .e-pv-bookmarks-empty-title {
+        margin: 0 0 8px 0;
+    }
+
+    .e-pv-bookmarks-empty-subtitle {
+        margin: 0;
+        color: #999;
+        font-size: 12px;
+    }
+
+    .bookmarks-listview {
+        height: 100%;
+        border: none;
+    }
+
+        .bookmarks-listview.e-list-template .e-list-item {
+            padding: 0;
+        }
+
+    .bookmarks-list-item {
+        padding: 6px 8px;
+    }
+
+        .bookmarks-list-item .e-list-item-header {
+            font-weight: 600;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .bookmarks-list-item .e-list-content {
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+    #textSearchToolbar {
+        position: relative;
+        z-index: 1111;
+    }
+
+    .e-pv-search-bar {
+        position: absolute;
+        right: 0;
+        z-index: 1111;
+        background: #fff;
+        border: 1px solid #c8c8c8;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        width: 330px;
+        max-width: calc(100vw - 16px);
+        box-sizing: border-box;
+    }
+
+    #pv_match_case {
+        margin: 0 !important
+    }
+
+    .e-pv-search-bar-elements {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+    }
+
+    .e-pv-search-input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .e-pv-match-case-container {
+        margin-top: 8px;
+    }
+
+        .e-pv-match-case-container label {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+    .e-pv-search-btn {
+        min-width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+    }
+
+    .e-pv-search-input .e-input:focus {
+        box-shadow: 0 0 0 2px rgba(3, 155, 229, 0.25);
+    }
+</style>
+
+<script>
+    var matchCase = false;
+    var bookmarkListViewObj = null;
+    var bookmarkScrollPosition = 0;
+    var pageHandlerAttached = false;
+
+    function getViewer() {
+        return document.getElementById('pdfviewer').ej2_instances[0];
+    }
+
+    function getToolbar() {
+        return document.getElementById('topToolbar').ej2_instances[0];
+    }
+
+    function created() {
+        var currentPageBox = document.getElementById('currentPage');
+        if (currentPageBox) {
+            currentPageBox.value = '1';
+        }
+        document.getElementById('fileUpload').addEventListener('change', readFile, false);
+        attachPageInputHandler();
+    }
+
+    function attachPageInputHandler() {
+        var input = document.getElementById('currentPage');
+        if (!input || pageHandlerAttached) {
+            return;
+        }
+        pageHandlerAttached = true;
+        input.addEventListener('keypress', function (e) {
+            if ((e.which < 48 || e.which > 57) && e.which !== 8 && e.which !== 13) {
+                e.preventDefault();
+                return false;
+            }
+            if (e.key === 'Enter' || e.which === 13) {
+                var viewer = getViewer();
+                var pageNumber = parseInt(input.value, 10);
+                if (!isNaN(pageNumber) && pageNumber > 0 && pageNumber <= viewer.pageCount) {
+                    viewer.navigation.goToPage(pageNumber);
+                }
+                else {
+                    input.value = viewer.currentPageNumber.toString();
+                }
+            }
+            return true;
+        });
+    }
+
+    function normalizeBookmarkResult(result) {
+        if (!result) {
+            return [];
+        }
+        var bookmarkRoot = result.bookmarks != null ? result.bookmarks : result.Bookmarks;
+        var roots;
+        if (bookmarkRoot && bookmarkRoot.bookMark != null) {
+            roots = bookmarkRoot.bookMark;
+        }
+        else if (bookmarkRoot && bookmarkRoot.bookmark != null) {
+            roots = bookmarkRoot.bookmark;
+        }
+        else if (bookmarkRoot && bookmarkRoot.BookMark != null) {
+            roots = bookmarkRoot.BookMark;
+        }
+        else if (bookmarkRoot != null) {
+            roots = bookmarkRoot;
+        } else if (Array.isArray(result)) {
+            roots = result;
+        }
+        else {
+            roots = [];
+        }
+
+        var destinationRoot = result.bookmarksDestination != null ? result.bookmarksDestination : (result.BookmarksDestination || {});
+        var destinations;
+        if (destinationRoot.bookMarkDestination != null) {
+            destinations = destinationRoot.bookMarkDestination;
+        }
+        else if (destinationRoot.bookmarkDestination != null) {
+            destinations = destinationRoot.bookmarkDestination;
+        }
+        else if (destinationRoot.BookMarkDestination != null) {
+            destinations = destinationRoot.BookMarkDestination;
+        }
+        else {
+            destinations = destinationRoot;
+        }
+
+        var flattened = [];
+
+        function visit(nodes, depth) {
+            if (!Array.isArray(nodes)) {
+                return;
+            }
+            nodes.forEach(function (node, index) {
+                var id = node.Id != null ? node.Id : (node.id != null ? node.id : (node.BookmarkId != null ? node.BookmarkId : index));
+                var destination = (destinations && (destinations[Number(id)] != null ? destinations[Number(id)] : destinations[id])) ||
+                    node.destination || node.Destination || {};
+                var pageIndex = destination.PageIndex != null ? destination.PageIndex :
+                    (destination.pageIndex != null ? destination.pageIndex :
+                        (node.PageIndex != null ? node.PageIndex : node.pageIndex));
+                var y = destination.Y != null ? destination.Y :
+                    (destination.y != null ? destination.y :
+                        (node.Y != null ? node.Y : (node.y != null ? node.y : 0)));
+                flattened.push({
+                    id: depth + '-' + id + '-' + flattened.length,
+                    title: node.Title != null ? node.Title :
+                        (node.title != null ? node.title :
+                            (node.Text != null ? node.Text :
+                                (node.text != null ? node.text : ('Bookmark ' + (flattened.length + 1))))),
+                    pageIndex: Number(pageIndex),
+                    y: Number(y),
+                    depth: depth
+                });
+                visit(node.Child || node.child || node.Children || node.children, depth + 1);
+            });
+        }
+
+        visit(roots, 0);
+        return flattened.filter(function (bookmark) {
+            return Number.isFinite(bookmark.pageIndex);
+        });
+    }
+
+    function bookmarkTemplate(data) {
+        var padding = (data.depth || 0) * 16;
+        return '<div class="e-list-wrapper e-list-multi-line bookmarks-list-item" style="padding-left:' + padding + 'px">' +
+            '<div class="e-list-item-header">Page ' + (data.pageIndex + 1) + '</div>' +
+            '<div class="e-list-content">' + (data.title || '') + '</div>' +
+            '</div>';
+    }
+
+    function handleBookmarkSelect(args) {
+        var viewer = getViewer();
+        if (!viewer || !args || !args.data) {
+            return;
+        }
+        var bookmarkContainer = document.querySelector('#bookmark_listview');
+        if (bookmarkContainer && bookmarkContainer.parentElement) {
+            bookmarkScrollPosition = bookmarkContainer.parentElement.scrollTop;
+        }
+        viewer.bookmark.goToBookmark(args.data.pageIndex, 0);
+        setTimeout(function () {
+            var container = document.querySelector('#bookmark_listview');
+            if (container && container.parentElement) {
+                container.parentElement.scrollTop = bookmarkScrollPosition;
+            }
+        }, 100);
+    }
+
+    function updateBookmarksUI(items) {
+        var summary = document.getElementById('bookmarksSummary');
+        var listHost = document.getElementById('bookmarksListHost');
+        var empty = document.getElementById('bookmarksEmpty');
+        var count = document.getElementById('bookmarksCount');
+
+        if (!items || items.length === 0) {
+            if (summary) summary.style.display = 'none';
+            if (listHost) listHost.style.display = 'none';
+            if (empty) empty.style.display = 'block';
+            if (bookmarkListViewObj) {
+                bookmarkListViewObj.dataSource = [];
+                bookmarkListViewObj.dataBind();
+            }
+            return;
+        }
+
+        if (summary) summary.style.display = 'block';
+        if (listHost) listHost.style.display = 'block';
+        if (empty) empty.style.display = 'none';
+        if (count) count.textContent = String(items.length);
+
+        if (!bookmarkListViewObj) {
+            bookmarkListViewObj = new ej.lists.ListView({
+                dataSource: items,
+                template: bookmarkTemplate,
+                select: handleBookmarkSelect,
+                height: '100%'
+            });
+            bookmarkListViewObj.appendTo('#bookmark_listview');
+        }
+        else {
+            bookmarkListViewObj.dataSource = items;
+            bookmarkListViewObj.dataBind();
+        }
+    }
+
+    function retrieveBookmarks() {
+        var viewer = getViewer();
+        if (!viewer) {
+            return;
+        }
+        try {
+            var result = viewer.bookmark.getBookmarks();
+            var items = normalizeBookmarkResult(result);
+            updateBookmarksUI(items);
+        } catch (error) {
+            console.error('Error retrieving bookmarks:', error);
+            updateBookmarksUI([]);
+        }
+    }
+
+    function handleToolbarClick(args) {
+        var viewer = getViewer();
+        if (!viewer || !args || !args.item) {
+            return;
+        }
+        switch (args.item.id) {
+            case 'first_page':
+                viewer.navigation.goToFirstPage();
+                break;
+            case 'previous_page':
+                viewer.navigation.goToPreviousPage();
+                break;
+            case 'next_page':
+                viewer.navigation.goToNextPage();
+                break;
+            case 'last_page':
+                viewer.navigation.goToLastPage();
+                break;
+            case 'open_option':
+                document.getElementById('fileUpload').click();
+                break;
+            case 'pan_tool':
+                {
+                    const selectedItem = document.getElementById(args.item?.id || '');
+                    const selectTool = document.getElementById('selection_tool');
+                    if (selectedItem) {
+                        selectedItem.classList.add('e-pv-tbar-btn', 'e-pv-select');
+                    }
+                    if (selectTool) {
+                        selectTool.classList.remove('e-pv-select');
+                    }
+                    viewer.interactionMode = 'Pan';
+                }
+                break;
+            case 'selection_tool':
+                {
+                    const selectedItem = document.getElementById(args.item?.id || '');
+                    const panTool = document.getElementById('pan_tool');
+                    if (selectedItem) {
+                        selectedItem.classList.add('e-pv-tbar-btn', 'e-pv-select');
+                    }
+                    if (panTool) {
+                        panTool.classList.remove('e-pv-select');
+                    }
+                    viewer.interactionMode = 'TextSelection';
+                }
+                break;
+            case 'text_search':
+                toggleTextSearchToolbar();
+                break;
+            case 'zoom_in':
+                viewer.magnification.zoomIn();
+                break;
+            case 'zoom_out':
+                viewer.magnification.zoomOut();
+                break;
+            case 'fit_page':
+                viewer.magnification.fitToPage();
+                break;
+        }
+    }
+
+    function toggleTextSearchToolbar() {
+        var toolbar = document.getElementById('textSearchToolbar');
+        var viewer = getViewer();
+        if (!toolbar) {
+            return;
+        }
+        if (toolbar.style.display === 'block') {
+            if (viewer && viewer.textSearch) {
+                viewer.textSearch.cancelTextSearch();
+            }
+            var input = document.getElementById('pv_search_input');
+            if (input) {
+                input.value = '';
+            }
+            toolbar.style.display = 'none';
+        }
+        else {
+            toolbar.style.display = 'block';
+            var searchInput = document.getElementById('pv_search_input');
+            if (searchInput) {
+                searchInput.focus();
+            }
+        }
+    }
+
+    function searchInputChanged() {
+        var input = document.getElementById('pv_search_input');
+        var viewer = getViewer();
+        if (viewer && input && !input.value.trim() && viewer.textSearch) {
+            viewer.textSearch.cancelTextSearch();
+        }
+    }
+
+    function searchInputKeypressed(event) {
+        if (event.key === 'Enter' || event.which === 13) {
+            initiateTextSearch();
+        }
+    }
+
+    function searchClickHandler() {
+        initiateTextSearch();
+    }
+
+    function initiateTextSearch() {
+        var viewer = getViewer();
+        var input = document.getElementById('pv_search_input');
+        if (!viewer || !input || !input.value.trim()) {
+            return;
+        }
+        viewer.textSearch.searchText(input.value, matchCase);
+    }
+
+    function previousTextSearch() {
+        var viewer = getViewer();
+        var input = document.getElementById('pv_search_input');
+        if (!viewer || !input || !input.value.trim()) {
+            return;
+        }
+        viewer.textSearch.searchPrevious();
+    }
+
+    function nextTextSearch() {
+        var viewer = getViewer();
+        var input = document.getElementById('pv_search_input');
+        if (!viewer || !input || !input.value.trim()) {
+            return;
+        }
+        viewer.textSearch.searchNext();
+    }
+
+    function matchCaseChanged(event) {
+        var target = event.target;
+        matchCase = !!(target && target.checked);
+    }
+
+    function readFile(evt) {
+        var uploadedFiles = evt.target.files;
+        if (!uploadedFiles || !uploadedFiles[0]) {
+            return;
+        }
+        var uploadedFile = uploadedFiles[0];
+        var reader = new FileReader();
+        reader.readAsDataURL(uploadedFile);
+        reader.onload = function () {
+            var viewer = getViewer();
+            viewer.documentPath = this.result;
+            viewer.fileName = uploadedFile.name;
+            viewer.downloadFileName = uploadedFile.name;
+            var currentPageBox = document.getElementById('currentPage');
+            if (currentPageBox) {
+                currentPageBox.value = '1';
+            }
+        };
+    }
+
+    function documentLoaded() {
+        var viewer = getViewer();
+        retrieveBookmarks();
+        attachPageInputHandler();
+        const selectTool = document.getElementById('selection_tool');
+        if (selectTool) {
+            selectTool.classList.add('e-pv-tbar-btn', 'e-pv-select');
+        }
+        const panTool = document.getElementById('pan_tool');
+        if (panTool) {
+            panTool.classList.remove('e-pv-select');
+        }
+        var total = document.getElementById('totalPage');
+        if (total) {
+            total.textContent = 'of ' + viewer.pageCount;
+        }
+        var input = document.getElementById('currentPage');
+        if (input) {
+            input.value = '1';
+        }
+        updatePageNavigation();
+    }
+
+    function pageChanged() {
+        var viewer = getViewer();
+        var input = document.getElementById('currentPage');
+        if (input) {
+            input.value = viewer.currentPageNumber.toString();
+        }
+        updatePageNavigation();
+    }
+
+    function updatePageNavigation() {
+        var toolbarObj = getToolbar();
+        var viewer = getViewer();
+        if (!toolbarObj || !viewer) {
+            return;
+        }
+
+        var firstPage = document.getElementById('first_page');
+        var previousPage = document.getElementById('previous_page');
+        var nextPage = document.getElementById('next_page');
+        var lastPage = document.getElementById('last_page');
+
+        var currentPage = viewer.currentPageNumber;
+        var totalPages = viewer.pageCount;
+
+        if (currentPage === 1) {
+            if (firstPage) toolbarObj.enableItems(firstPage.parentElement, false);
+            if (previousPage) toolbarObj.enableItems(previousPage.parentElement, false);
+            if (nextPage) toolbarObj.enableItems(nextPage.parentElement, true);
+            if (lastPage) toolbarObj.enableItems(lastPage.parentElement, true);
+        }
+        else if (currentPage === totalPages) {
+            if (firstPage) toolbarObj.enableItems(firstPage.parentElement, true);
+            if (previousPage) toolbarObj.enableItems(previousPage.parentElement, true);
+            if (nextPage) toolbarObj.enableItems(nextPage.parentElement, false);
+            if (lastPage) toolbarObj.enableItems(lastPage.parentElement, false);
+        }
+        else {
+            if (firstPage) toolbarObj.enableItems(firstPage.parentElement, true);
+            if (previousPage) toolbarObj.enableItems(previousPage.parentElement, true);
+            if (nextPage) toolbarObj.enableItems(nextPage.parentElement, true);
+            if (lastPage) toolbarObj.enableItems(lastPage.parentElement, true);
+        }
+    }
+
+    function zoomChanged(args) {
+        var toolbarObj = getToolbar();
+        if (!toolbarObj) {
+            return;
+        }
+        var zoomIn = document.getElementById('zoom_in');
+        var zoomOut = document.getElementById('zoom_out');
+        var zoomValue = args && args.zoomValue != null ? args.zoomValue : null;
+
+        if (zoomValue === 10) {
+            if (zoomIn) toolbarObj.enableItems(zoomIn.parentElement, true);
+            if (zoomOut) toolbarObj.enableItems(zoomOut.parentElement, false);
+        }
+        else if (zoomValue === 400) {
+            if (zoomIn) toolbarObj.enableItems(zoomIn.parentElement, false);
+            if (zoomOut) toolbarObj.enableItems(zoomOut.parentElement, true);
+        }
+        else {
+            if (zoomIn) toolbarObj.enableItems(zoomIn.parentElement, true);
+            if (zoomOut) toolbarObj.enableItems(zoomOut.parentElement, true);
+        }
+    }
+</script>
+
+@section Title{
+    <title>ASP.NET MVC PDF Viewer PDF Navigation Example - Syncfusion Demos</title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of PDF Navigation in ASP.NET MVC PDF Viewer Control</h1>
+}

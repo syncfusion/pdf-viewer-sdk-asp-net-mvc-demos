@@ -1,0 +1,122 @@
+@using Syncfusion.EJ2
+
+@{
+    ViewData["Title"] = "Form Filling";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    string serviceUrl = VirtualPathUtility.ToAbsolute("~/api/PdfViewer/");
+}
+
+@section ControlsSection{
+    <div class="control-section">
+        @Html.EJS().PdfViewer("pdfviewer").DocumentPath("https://cdn.syncfusion.com/content/pdf/form-filling-document.pdf").ResourceUrl("https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib").ValidateFormFields("validateFormFields").EnableFormFieldsValidation(true).ShowNotificationDialog(false).Render()
+    </div>
+}
+
+@section Meta{
+                    <meta name="description" content="This example demonstrates the Form Filling feature in ASP.NET MVC PDF Viewer control.Learn how it works and how to integrate it into your application."/>
+                }
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample demonstrates the form filling features of PDF Viewer and allows you to edit the form fields, download and print the edited form fields PDF documents.</p>
+    </div>
+}
+@section Description{
+   <div id="description">
+            <p>
+                This sample demonstrates the form filling capabilities of the PDF Viewer, allowing users to view, fill, and edit form fields within a PDF document, and then download or print the completed form.
+            </p>
+
+            <p><strong>Key Features</strong></p>
+            <ul>
+                <li>View and interact with PDF forms in the PDF Viewer</li>
+                <li>Fill and edit supported form fields</li>
+                <li>Download the completed form as a PDF</li>
+                <li>Print the filled PDF form</li>
+            </ul>
+
+            <p><strong>Documentation Links</strong></p>
+            <ul>
+                <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/forms/form-filling">Form Filling</a></li>
+                <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/forms/manage-form-fields/customize-form-fields">Customize Form Fields</a></li>
+            </ul>
+
+            <p><strong>More Resources</strong></p>
+            <ul>
+                <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET MVC PDF Viewer API Reference</a></li>
+                <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+            </ul>
+        </div>
+}
+@*custom code start*@
+<style>
+   
+#pdfviewer {
+    display: block;
+    height: 641px;
+}
+
+</style>
+@*custom code end*@
+<script>
+    function validateFormFields(args) {
+        var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+        var errorMessage = "Required Field(s): ";
+        var forms = viewer.formFieldCollections;
+        var flag = false;
+        var radioGroupName = "";
+        for (var i = 0; i < forms.length; i++) {
+            var text = "";
+            if (forms[i].isRequired == true) {
+                if (forms[i].type.toString() == "Checkbox" && forms[i].isChecked == false) {
+                    text = forms[i].name;
+                }
+                else if (forms[i].type == "RadioButton" && flag == false) {
+                    radioGroupName = forms[i].name;
+                    if (forms[i].isSelected == true)
+                        flag = true;
+                }
+                else if (forms[i].type.toString() != "Checkbox" && forms[i].type != "RadioButton" && forms[i].value == "") {
+                    text = forms[i].name;
+                }
+                if (text != "") {
+                    if (errorMessage == "Required Field(s): ") {
+                        errorMessage += text;
+                    }
+                    else {
+                        errorMessage += ", " + text;
+                    }
+                }
+            }
+        }
+        if (!flag && radioGroupName != "") {
+            if (errorMessage == "Required Field(s): ")
+                errorMessage += radioGroupName;
+            else
+                errorMessage += ", " + radioGroupName;
+        }
+        if (errorMessage != "Required Field(s): ") {
+            viewer.showNotificationPopup(errorMessage);
+        }
+    }
+    function change(args) {
+        var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+        if (args.checked) {
+            viewer.serviceUrl = '';
+        } else {
+            viewer.serviceUrl = '@serviceUrl';
+        }
+        viewer.dataBind();
+        viewer.load(viewer.documentPath, null);
+    }
+</script>
+@*custom code end*@
+
+@section Title{
+                    <title>ASP.NET MVC PDF Viewer Form Filling Example - Syncfusion Demos </title> 
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>Example of Form Filling in ASP.NET MVC PDF Viewer Control</h1>
+                }
+                

@@ -1,0 +1,1130 @@
+@using Syncfusion.EJ2;
+@using Syncfusion.EJ2.Navigations;
+@using Syncfusion.EJ2.PdfViewer;
+@using Syncfusion.EJ2.Calendars;
+@using Syncfusion.EJ2.Notifications;
+@using Syncfusion.EJ2.DropDowns
+@using EJ2MVCSampleBrowser.Models
+@{
+    ViewData["Title"] = "VisibleDigitalSignature";
+}
+@{
+    string resourceUrl = "https://cdn.syncfusion.com/ej2/27.2.2/dist/ej2-pdfviewer-lib";
+    string addVisibleSignatureUrl = VirtualPathUtility.ToAbsolute("~/api/PdfViewer/AddVisibleSignature");
+    string validateSignatureUrl = VirtualPathUtility.ToAbsolute("~/api/PdfViewer/ValidateSignature");
+    string saveUrl = VirtualPathUtility.ToAbsolute("~/api/PdfViewer/Save");
+    string removeUrl = VirtualPathUtility.ToAbsolute("~/api/PdfViewer/RemoveImage");
+}
+@section ControlsSection{
+    <div>
+        <div class="row">
+            <div class="control-section col-lg-8" style="height: 610px">
+                <div class="e-pv-visible-sign-pdfviewer-tab-container">
+                    <div class="e-pv-visible-sign-toolbar">
+                        @Html.EJS().Toolbar("visibleSign_pdfViewer_toolbar").Height("56px").Items(new List<ToolbarItem>
+                        {
+                            new ToolbarItem { Type = ItemType.Button, PrefixIcon="e-icons e-download", TooltipText="Download", Id="visibleSign_download", Align=ItemAlign.Right, Click="downloadClicked"},
+                        }).Render()
+                    </div>
+                    <div class="e-pv-visible-sign-message">
+                        @Html.EJS().Message("visibleSign_message_success").Severity(Severity.Success).Visible(false).Render()
+                        @Html.EJS().Message("visibleSign_message_warning").Severity(Severity.Warning).Visible(false).Render()
+                        @Html.EJS().Message("visibleSign_message_error").Severity(Severity.Error).Visible(false).Render()
+                    </div>
+                    <div class="e-pv-visible-sign-pdfviewer-container">
+                        @Html.EJS().PdfViewer("visibleSign_pdfViewer").EnableToolbar(false).EnableNavigationToolbar(false).EnableThumbnail(false).EnableAnnotationToolbar(false).EnableTextSelection(false).EnableBookmark(false).ResourceUrl(resourceUrl).DocumentPath("https://cdn.syncfusion.com/content/pdf/visible-digital-signature.pdf").ZoomMode(ZoomMode.FitToPage).Render()
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 e-pv-visible-sign-tab-panel">        
+                    <div>
+                        <div class='e-pv-visible-sign-header-title'>
+                            <div class='e-pv-visible-sign-group-title'>Signature Field</div>
+                        </div>
+                        <div class="e-pv-visible-sign-tab-header">
+                            <div id="visibleSign_header_createNew" class="e-pv-visible-sign-tab-header-item active">
+                                <div class="e-pv-visible-sign-tab-header-item-text">Create new</div>
+                            </div>
+                            <div id="visibleSign_header_existingField" class="e-pv-visible-sign-tab-header-item">
+                                <div class="e-pv-visible-sign-tab-header-item-text">Existing Field</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="e-pv-visible-sign-tab">
+                        <div class="e-pv-visible-sign-tab-content">
+                            <div id="visibleSign_createNew_exclusive">
+                                <div class="e-pv-visible-sign-group">
+                                    <div class="e-pv-visible-sign-group-title"><span>Position</span></div>
+                                    <table class="e-pv-visible-sign-position-table">
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <div class="e-pv-visible-sign-text-content">
+                                                        <span>X</span>
+                                                        <div class="e-pv-visible-sign-input-item">
+                                                            @Html.EJS().NumericTextBox("visibleSign_numerictextbox_x").Min(0).Value(24).Format("###.##").Placeholder("24").Change("xValueChanged").ShowSpinButton(false).Render()
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="e-pv-visible-sign-text-content">
+                                                        <span>Y</span>
+                                                        <div class="e-pv-visible-sign-input-item">
+                                                            @Html.EJS().NumericTextBox("visibleSign_numerictextbox_y").Min(0).Value(12).Format("###.##").Placeholder("12").Change("yValueChanged").ShowSpinButton(false).Render()
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="e-pv-visible-sign-group" style="margin-top: 6px;">
+                                    <div class="e-pv-visible-sign-group-title"><span>Size</span></div>
+                                    <table class="e-pv-visible-sign-size-table">
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <div class="e-pv-visible-sign-text-content">
+                                                        <span>Width</span>
+                                                        <div class="e-pv-visible-sign-input-item">
+                                                            @Html.EJS().NumericTextBox("visibleSign_numerictextbox_width").Min(1).Value(200).Format("###.##").Placeholder("200").Change("widthValueChanged").Render()
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="e-pv-visible-sign-text-content">
+                                                        <span>Height</span>
+                                                        <div class="e-pv-visible-sign-input-item">
+                                                            @Html.EJS().NumericTextBox("visibleSign_numerictextbox_height").Min(1).Value(120).Format("###.##").Placeholder("120").Change("heightValueChanged").Render()
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div id="visibleSign_existingField_exclusive" hidden>
+                                <div class="e-pv-visible-sign-group">
+                                    <table class="e-pv-visible-sign-inner-table">
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <div class="e-pv-visible-sign--dropdown-label"><span>Existing Field</span></div>
+                                                </td>
+                                                <td>
+                                                    <div class="e-pv-visible-sign-text-content">
+                                                        @Html.EJS().DropDownList("visibleSign_dropdown_existingField").PopupHeight("220px").Index(0).DataSource(
+                                                        (IEnumerable<VisibleDigitalSignatureModel>)ViewBag.existingFields).Fields(new DropDownListFieldSettings { Text = "Text", Value = "ID" }).Render()
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <hr />
+                            <div>
+                                <div class="e-pv-visible-sign-signature-image-group">
+                                    <div class="e-pv-visible-sign-signature-image-header">
+                                        @Html.EJS().CheckBox("visibleSign_checkbox_signatureImage").Checked(true).Label("Signature image").Change("function(args) { handleSignImagesVisibility(args.checked); }").Render()
+                                    </div>
+                                    <div>
+                                        <div id="e-pv-visible-sign-image-uploader" style="display: none;">
+                                            @Html.EJS().Uploader("visibleSign_uploader").DropArea(".e-pv-visible-sign-tab-panel").AllowedExtensions(".jpg, .jpeg, .png").Success("onFileSuccess").AsyncSettings(
+                                                new Syncfusion.EJ2.Inputs.UploaderAsyncSettings { SaveUrl = saveUrl, RemoveUrl = removeUrl}).Render()
+                                        </div>
+                                        <div>
+                                            @Html.EJS().Button("visibleSign_button_addSignature").Click("browseOpen").Content("Add Signature").IsPrimary(true).CssClass("e-outline").Render()
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="visibleSign_uploaded_images">
+                                    <div class="e-pv-visible-sign-uploaded-images">
+                                        <div class="e-pv-visible-sign-image-wrapper selected">
+                                            <img alt="Signature 1">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="e-pv-visible-sign-group">
+                                <div class="e-pv-visible-sign-group-title" style="margin-bottom: 6px;"><span>Signature Description</span></div>
+                                <table class="e-pv-visible-sign-inner-table">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                @Html.EJS().CheckBox("visibleSign_checkbox_signer").Checked(true).Label("Show signer").Change("function(args) { handleCheckboxChange('signer', args.checked); }").Render()
+                                            </td>
+                                            @* <td>
+                                    <div class="e-pv-visible-sign-text-content"><span>Show <!-- -->signer</span></div>
+                                </td> *@
+                                            <td>
+                                                @Html.EJS().TextBox("visibleSign_textbox_signer").Placeholder("Enter signer name").Render()
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                @Html.EJS().CheckBox("visibleSign_checkbox_reason").Checked(true).Label("Show reason").Change("function(args) { handleCheckboxChange('reason', args.checked); }").Render()
+                                            </td>
+                                            @* <td>
+                                    <div class="e-pv-visible-sign-text-content"><span>Show <!-- -->reason</span></div>
+                                </td> *@
+                                            <td>
+                                                @Html.EJS().TextBox("visibleSign_textbox_reason").Placeholder("Enter reason").Render()
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                @Html.EJS().CheckBox("visibleSign_checkbox_location").Checked(true).Label("Show location").Change("function(args) { handleCheckboxChange('location', args.checked); }").Render()
+                                            </td>
+                                            @* <td>
+                                    <div class="e-pv-visible-sign-text-content"><span>Show <!-- -->location</span></div>
+                                </td> *@
+                                            <td>
+                                                @Html.EJS().TextBox("visibleSign_textbox_location").Placeholder("Enter location").Render()
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                @Html.EJS().CheckBox("visibleSign_checkbox_date").Checked(true).Label("Show date").Change("function(args) { handleCheckboxChange('date', args.checked); }").Render()
+                                            </td>
+                                            <td>
+                                                @Html.EJS().DatePicker("visibleSign_datepicker").Placeholder("Enter date").Format("MM-dd-yyyy").AllowEdit(false).ShowClearButton(false).Render()
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <hr />
+                            <div class="e-pv-visible-sign-group">
+                                <table class="e-pv-visible-sign-inner-table">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="e-pv-visible-sign-dropdown-label"><span>Display mode</span></div>
+                                            </td>
+                                            <td>
+                                                @Html.EJS().DropDownList("visibleSign_dropdown_displayMode").PopupHeight("220px").Index(1).Change("function(args) { displayMode =  args.value; }").DataSource(
+                                                    (IEnumerable<VisibleDigitalSignatureModel>)ViewBag.displayModes).Fields(new DropDownListFieldSettings { Text = "Text", Value = "ID" }).Render()
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="e-pv-visible-sign-dropdown-label"><span>Signature Type</span></div>
+                                            </td>
+                                            <td>
+                                                @Html.EJS().DropDownList("visibleSign_dropdown_signatureType").PopupHeight("220px").Index(0).Change("function(args) { signatureType = args.value; }").DataSource(
+                                                    (IEnumerable<VisibleDigitalSignatureModel>)ViewBag.signatureTypes).Fields(new DropDownListFieldSettings { Text = "Text", Value = "ID" }).Render()
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="e-pv-visible-sign-dropdown-label"><span>Digest Algorithm</span></div>
+                                            </td>
+                                            <td>
+                                                @Html.EJS().DropDownList("visibleSign_dropdown_digestAlgorithm").PopupHeight("220px").Index(1).Change("function(args) { digestAlgorithm =  args.value; }").DataSource(
+                                                    (IEnumerable<VisibleDigitalSignatureModel>)ViewBag.digestAlgorithms).Fields(new DropDownListFieldSettings { Text = "Text", Value = "ID" }).Render()
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="e-pv-visible-sign-tab-content-footer">
+                        @Html.EJS().Button("visibleSign_button_signDocument").Click("signDocument").Content("Sign Document").IsPrimary(true).Render()
+                    </div>
+            </div>
+        </div>
+    </div>
+}
+@section Meta{
+                    <meta name="description" content="This demo shows how to use Visible Digital Signature in ASP.NET MVC PDF Viewer control, including setup, configuration, and real-world implementation tips."/>
+                }
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample demonstrates how to add visible digital signatures with customizable appearance options, including a signature image, signer details, and digital signature settings.</p>
+    </div>
+}
+@section Description{
+   <div id="description">
+      <p>
+          This sample demonstrates how to add a visible digital signature to a PDF document using the PDF Viewer. Users can create a new signature at a custom position and size, or sign an existing signature form field. After providing the signature image, signer, reason, location, date, display mode, signature type, and digest algorithm, clicking the Sign Document button programmatically applies a certified visual digital signature and reloads the signed document into the viewer.
+      </p>
+      <p><strong>Key Features</strong></p>
+      <ul>
+          <li>Create a new visible digital signature or sign an existing signature form field</li>
+          <li>Customizable signature position and size for new signatures</li>
+          <li>Select an upload signature image and manage multiple signature images</li>
+          <li>Configure signer, reason, location, and date fields with optional visibility control</li>
+          <li>Select display mode, signature types and digest algorithm</li>
+      </ul>
+
+        <p><strong>Documentation Links</strong></p>
+        <ul>
+          <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/getting-started">Getting Started with JavaScript PDF Viewer</a></li>
+        </ul>
+      <p><strong>More Resources</strong></p>
+      <ul>
+          <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET MVC PDF Viewer API Reference</a></li>
+          <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+      </ul>
+  </div>
+
+
+}
+@*custom code start*@
+<style>
+    #pdfviewer {
+        display: block;
+        height: 641px;
+    }
+    .e-icons {
+        font-family: "e-icons";
+        font-style: normal;
+        font-variant: normal;
+        font-weight: normal;
+        line-height: 1;
+        text-transform: none;
+    }
+    .e-pv-icon::before {
+        font-family: 'e-icons';
+    }
+    #topToolbar .e-pv-download-document-icon::before {
+        padding-left: 4px;
+        content: '\e914';
+    }
+    .e-pv-open-document-icon::before {
+        content: '\e91c';
+    }
+    @@font-face {
+        font-family: "e-icons";
+        font-style: normal;
+        font-weight: normal;
+        src: url(data:application/x-font-ttf;charset=utf-8;base64,AAEAAAAKAIAAAwAgT1MvMj8wS0QAAAEoAAAAVmNtYXDSeNLMAAABuAAAAFZnbHlmok0NtwAAAjAAAAPkaGVhZBN3pEcAAADQAAAANmhoZWEHrwNhAAAArAAAACRobXR4NsgAAAAAAYAAAAA4bG9jYQdkBmQAAAIQAAAAHm1heHABHAAwAAABCAAAACBuYW1lD0oZXgAABhQAAALBcG9zdFG4mE4AAAjYAAAAyAABAAADUv9qAFoEAAAA/+gEAAABAAAAAAAAAAAAAAAAAAAADgABAAAAAQAAxsly1F8PPPUACwPoAAAAANgsr7EAAAAA2CyvsQAAAAAEAAQAAAAACAACAAAAAAAAAAEAAAAOACQABAAAAAAAAgAAAAoACgAAAP8AAAAAAAAAAQPqAZAABQAAAnoCvAAAAIwCegK8AAAB4AAxAQIAAAIABQMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUGZFZABA6RDpHQNS/2oAWgQAAJYAAAABAAAAAAAABAAAAAPoAAAD6AAAA+gAAAPoAAAD6AAAA+gAAAPoAAAD6AAAA+gAAAPoAAAD6AAAA+gAAAPoAAAAAAACAAAAAwAAABQAAwABAAAAFAAEAEIAAAAGAAQAAQAC6RLpHf//AADpEOkU//8AAAAAAAEABgAKAAAAAQACAAMABQAGAAcACAAJAAoACwAMAA0ABAAAAAAAAAAUACoAZACkAL4A7gEuAVwBcAGEAZ4ByAHyAAAAAQAAAAAD6gMuAAUAAAkBBwkBJwIAAet0/on+iXQDL/4VcwF3/olzAAEAAAAAA+oDLgAFAAATCQEXCQGJAXcBd3T+Ff4VAy/+iQF3c/4VAesAAAAAAwAAAAAEAAQAAAMADwAbAAABITUhBQ4BBy4BJz4BNx4BBRYAFzYANyYAJwYAAQACAP4AAoAE2aOj2QQE2aOj2fyEBgEh2dkBIQYG/t/Z2f7fAcCAQKPZBATZo6PZBATZo9n+3wYGASHZ2QEhBgb+3wAAAAADAAAAAAQABAAACwAXACMAAAEjFTMVMzUzNSM1IwEOAQcuASc+ATceAQUWABc2ADcmACcGAAHAwMCAwMCAAcAE2aOj2QQE2aOj2fyEBgEh2dkBIQYG/t/Z2f7fAkCAwMCAwP8Ao9kEBNmjo9kEBNmj2f7fBgYBIdnZASEGBv7fAAIAAAAAAwAEAAADAAoAADEhNSEBIQkBIREhAwD9AAEA/wABgAGA/wD/AIACAP6AAYABgAACAAAAAANABAAADgAaAAABMh4CFRElBRE0Nz4BMycGFRElBRE0JiMhIgKdCwwHBf7g/uAJBAwKdC8BoAGgX0T+BkQDgAYGCwr9YHZ2AqAOCQQGUS9D/KGrqwNfRlsAAAACAAAAAAP/BAAACwAjAAABDgEHLgEnPgE3HgEFHgEXMjY/ARcVATcBIyc3PgE1LgEnDgECgAOQbW2QAwOQbW2Q/YME2aNGfDIDJAEEYf78MyMCKi4E2aOj2QKAbZADA5BtbZADA5Bto9kELioDJDP+/GEBBCQDMnxGo9kEBNkAAAQAAAAABAAEAAADAAcAFQAZAAABFSE1JRUjNSERMxUhNTMRLgEnIQ4BNyE1IQLA/oACQID9AMACgMABSDf9ADdIvwKA/YABwMDAwICA/sDAwAFAN0gBAUmKwAAAAQAAAAACQAQAAAUAABEBNwkBJwHsU/6HAXpSAmD+YGIBPgE+YgAAAAEAAAAAAkAEAAAFAAARCQEXCQEBev6HUwHs/hMDnv7C/sJiAaABoAABAAAAAAKABAAACwAAERcHFzcXNyc3Jwcn9fVM9PVL9PRL9fQDtfX0TPX1TPT0TPT0AAAABAAAAAAD8APwAAUACwARABcAACEzNTM1IQUzFTMRISUhNSM1IwUjFSERIwJ2fvz+hv2K/H7+hgJ2AXr8fv6G/AF6fvx+fvwBevx+/Px+AXoAAAAAAgAAAAAEAAQAAAMAFgAAAREhEScGFREUFhchPgE1ETQmIyEnIQYDgP0AYh48LQMuLTw8Lf5pa/7ULQMA/gACAN8eLf1YLTwDAzwtAigvPYACAAAAAAASAN4AAQAAAAAAAAABAAAAAQAAAAAAAQAUAAEAAQAAAAAAAgAHABUAAQAAAAAAAwAUABwAAQAAAAAABAAUADAAAQAAAAAABQALAEQAAQAAAAAABgAUAE8AAQAAAAAACgAsAGMAAQAAAAAACwASAI8AAwABBAkAAAACAKEAAwABBAkAAQAoAKMAAwABBAkAAgAOAMsAAwABBAkAAwAoANkAAwABBAkABAAoAQEAAwABBAkABQAWASkAAwABBAkABgAoAT8AAwABBAkACgBYAWcAAwABBAkACwAkAb8gY3VzdG9tLXRvb2xiYXJbMTkwOF1SZWd1bGFyY3VzdG9tLXRvb2xiYXJbMTkwOF1jdXN0b20tdG9vbGJhclsxOTA4XVZlcnNpb24gMS4wY3VzdG9tLXRvb2xiYXJbMTkwOF1Gb250IGdlbmVyYXRlZCB1c2luZyBTeW5jZnVzaW9uIE1ldHJvIFN0dWRpb3d3dy5zeW5jZnVzaW9uLmNvbQAgAGMAdQBzAHQAbwBtAC0AdABvAG8AbABiAGEAcgBbADEAOQAwADgAXQBSAGUAZwB1AGwAYQByAGMAdQBzAHQAbwBtAC0AdABvAG8AbABiAGEAcgBbADEAOQAwADgAXQBjAHUAcwB0AG8AbQAtAHQAbwBvAGwAYgBhAHIAWwAxADkAMAA4AF0AVgBlAHIAcwBpAG8AbgAgADEALgAwAGMAdQBzAHQAbwBtAC0AdABvAG8AbABiAGEAcgBbADEAOQAwADgAXQBGAG8AbgB0ACAAZwBlAG4AZQByAGEAdABlAGQAIAB1AHMAaQBuAGcAIABTAHkAbgBjAGYAdQBzAGkAbwBuACAATQBlAHQAcgBvACAAUwB0AHUAZABpAG8AdwB3AHcALgBzAHkAbgBjAGYAdQBzAGkAbwBuAC4AYwBvAG0AAAAAAgAAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAQIBAwEEAQUBBgEHAQgBCQEKAQsBDAENAQ4BDwAIVG9wLWljb24LZG93bi1hcnJvdzIKUFZfWm9vbW91dAlQVl9ab29taW4LUFZfRG93bmxvYWQLUFZfQm9va21hcmsJUFZfU2VhcmNoCFBWX1ByaW50C1BWX1ByZXZpb3VzB1BWX05leHQIUFZfQ2xvc2UMUFZfRml0VG9QYWdlB1BWX09wZW4AAA==) format('truetype');
+    }
+    #visibleSign_button_addSignature {
+        float: right;
+    }
+    #visibleSign_topToolbar {
+        top: 0px;
+        z-index: 1001;
+    }
+    .e-pv-input-item {
+        margin-top: 0px;
+    }
+    .e-pv-visible-sign-input-item {
+        margin-bottom: 10px;
+        margin-top: 4px;
+    }
+    .e-pv-visible-sign-group h4 {
+        margin-bottom: 10px;
+    }
+    .e-pv-visible-sign-tab {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 12px 12px 16px;
+    }
+    .e-view.e-bigger .e-pv-visible-sign-tab {
+        padding: 12px 16px 16px;
+    }
+    .e-pv-visible-sign-tab hr {
+        border-color: #D7D7D7;
+        margin-top: 16px;
+        margin-bottom: 16px;
+    }
+    .e-pv-visible-sign-tab-content-footer {
+        display: flex;
+        justify-content: flex-end;
+        position: sticky;
+        padding-right: 12px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        bottom: -1px;
+        z-index: 1;
+        flex-shrink: 0;
+        background-color: var(--color-sf-content-bg-color);
+        border-top: 1px solid var(--color-sf-border);
+    }
+    #visibleSign_button_signDocument {
+        width: 160px;
+    }
+    .fluent2 .e-pv-visible-sign-tab-content-footer,
+    .fluent2 .e-pv-visible-sign-tab-header {
+        background: #fff;
+    }
+    .material3 .e-pv-visible-sign-tab-content-footer,
+    .material3-dark .e-pv-visible-sign-tab-content-footer {
+        background: rgba(var(--color-sf-background));
+        border-top: 1px solid rgba(var(--color-sf-outline));
+    }
+    .fluent2-highcontrast .e-pv-visible-sign-tab-content-footer,
+    .fluent2-highcontrast .e-pv-visible-sign-tab-header {
+        background-color: #1C1B1F;
+    }
+    .e-pv-visible-sign-uploaded-images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    .e-pv-visible-sign-tab-panel {
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid #D7D7D7;
+        padding: 0 !important;
+        height: 620px;
+        overflow-x: hidden;
+    }
+    .control-wrapper {
+        height: 100%;
+    }
+    .e-pv-visible-sign-tab-content {
+        flex-grow: 1;
+    }
+    .e-pv-visible-sign-header-title {
+        padding: 12px;
+    }
+    .e-pv-visible-sign-tab-header {
+        display: flex;
+        border-bottom: 1px solid var(--color-sf-border);
+        background: var(--color-sf-content-bg-color);
+        top: 0;
+        z-index: 1;
+    }
+    .material3 .e-pv-visible-sign-tab-header,
+    .material3-dark .e-pv-visible-sign-tab-header {
+        background: rgba(var(--color-sf-background));
+        border-bottom: 1px solid rgba(var(--color-sf-outline));
+    }
+    .e-pv-visible-sign-tab-header-item {
+        padding: 0 15px;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        color: var(--color-sf-content-text-color-alt3);
+    }
+    .material3 .e-pv-visible-sign-tab-header-item,
+    .material3-dark .e-pv-visible-sign-tab-header-item {
+        color: rgba(var(--color-sf-on-surface-variant));
+    }
+    .e-pv-visible-sign-tab-header-item:hover {
+        color: var(--color-sf-content-text-color-hover);
+    }
+    .material3 .e-pv-visible-sign-tab-header-item:hover {
+        color: rgba(var(--color-sf-black));
+    }
+    .material3-dark .e-pv-visible-sign-tab-header-item:hover {
+        color: rgba(var(--color-sf-white));
+    }
+    .fluent2-highcontrast .e-pv-visible-sign-tab-header-item:hover {
+        color: var(--color-sf-white);
+    }
+    .e-pv-visible-sign-tab-header-item.active {
+        font-weight: 600;
+        border-bottom: 3px solid var(--color-sf-primary);
+        color: var(--color-sf-primary);
+        position: relative;
+    }
+    .e-pv-visible-sign-tab-header-item.active .e-pv-visible-sign-tab-header-item-text::after {
+        content: '';
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background-color: var(--color-sf-primary);
+    }
+    .fluent .e-pv-visible-sign-tab-header-item.active .e-pv-visible-sign-tab-header-item-text::after {
+        background-color: #0172cc;
+    }
+    .highcontrast .e-pv-visible-sign-tab-header-item.active .e-pv-visible-sign-tab-header-item-text::after,
+    .fluent-dark .e-pv-visible-sign-tab-header-item.active .e-pv-visible-sign-tab-header-item-text::after,
+    .material3-dark .active .e-pv-visible-sign-tab-header-item-text::after {
+        bottom: -1px;
+    }
+    .fluent .e-pv-visible-sign-tab-header-item.active {
+        border-bottom: 3px solid #0172cc;
+    }
+    .material3 .e-pv-visible-sign-tab-header-item.active .e-pv-visible-sign-tab-header-item-text::after,
+    .material3-dark .e-pv-visible-sign-tab-header-item.active .e-pv-visible-sign-tab-header-item-text::after {
+        background-color: rgba(var(--color-sf-primary));
+    }
+    .highcontrast .e-pv-visible-sign-tab-header-item.active .e-pv-visible-sign-tab-header-item-text::after {
+        background-color: #ffd939;
+    }
+    .e-pv-visible-sign-tab-header-item.active:hover {
+        color: var(--color-sf-primary);
+    }
+    .material3 .e-pv-visible-sign-tab-header-item.active:hover,
+    .material3-dark .e-pv-visible-sign-tab-header-item.active:hover {
+        color: rgba(var(--color-sf-primary));
+    }
+    .e-pv-visible-sign-tab-header-item-text {
+        height: 48px;
+        display: inline-flex;
+        align-items: center;
+    }
+    .e-view.e-bigger .e-pv-visible-sign-group-title,
+    .e-view.e-bigger .e-pv-visible-sign-dropdown-label {
+        font-size: 16px;
+        font-weight: 600;
+    }
+    .e-view.e-bigger .e-pv-visible-sign-text-content,
+    .e-view.e-bigger .e-pv-visible-sign-tab-header-item-text {
+        font-size: 16px;
+    }
+    .e-pv-visible-sign-group-title,
+    .e-pv-visible-sign-dropdown-label {
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .e-pv-visible-sign-text-content {
+        font-size: 14px;
+    }
+    .e-pv-visible-sign-inner-table,
+    .e-pv-visible-sign-position-table,
+    .e-pv-visible-sign-size-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+    .e-pv-visible-sign-position-table,
+    .e-pv-visible-sign-size-table {
+        table-layout: auto;
+    }
+    .e-pv-visible-sign-inner-table td,
+    .e-pv-visible-sign-position-table td,
+    .e-pv-visible-sign-size-table td {
+        text-wrap: nowrap;
+        padding: 6px;
+    }
+    .e-pv-visible-sign-inner-table td:first-child,
+    .e-pv-visible-sign-position-table td:first-child,
+    .e-pv-visible-sign-size-table td:first-child {
+        padding-left: 0;
+    }
+    .e-pv-visible-sign-inner-table td:last-child,
+    .e-pv-visible-sign-position-table td:last-child,
+    .e-pv-visible-sign-size-table td:last-child, {
+        padding-right: 0;
+    }
+    .e-pv-visible-sign-inner-table td:first-child {
+        width: 40%;
+    }
+    .e-pv-visible-sign-inner-table td:last-child {
+        width: 60%;
+    }
+    .e-pv-visible-sign-signature-image-group {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 40px;
+    }
+    .e-pv-visible-sign-signature-image-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .e-pv-visible-sign-image-wrapper {
+        position: relative;
+        border: 2px solid;
+        border-color: lightgray;
+        cursor: pointer;
+        height: 60px;
+        width: 60px;
+        background-color: #fff;
+    }
+    .e-pv-visible-sign-image-wrapper.selected {
+        border-color: #0078d4;
+    }
+    .e-pv-visible-sign-image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    .e-pv-visible-sign-image-wrapper .e-pv-visible-sign-image-delete {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+    }
+    #e-pv-visible-sign-image-uploader {
+        display: none;
+    }
+    .tailwind3-dark .e-pv-visible-sign-image-delete,
+    .tailwind3-dark .e-pv-visible-sign-image-delete:hover {
+        color: #000;
+    }
+    .e-pv-visible-sign-description-table td {
+        text-wrap: nowrap;
+        padding: 8px;
+    }
+    .e-pv-visible-sign-tab-panel .e-tab .e-tab-header {
+        position: sticky;
+        z-index: 1;
+        top: 0;
+        background-color: var(--color-sf-content-bg-color);
+    }
+    .e-pv-visible-sign-pdfviewer-tab-container {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    .e-pv-visible-sign-pdfviewer-tab-container .e-pv-visible-sign-toolbar,
+    .e-pv-visible-sign-pdfviewer-tab-container .e-pv-visible-sign-message {
+        flex-shrink: 0;
+    }
+    .e-pv-visible-sign-pdfviewer-tab-container .e-pv-visible-sign-pdfviewer-container {
+        flex-shrink: 1;
+        flex-grow: 1;
+    }
+    .highcontrast .e-pv-visible-sign-tab-content-footer {
+        border-top: 2px solid #fff;
+    }
+    .highcontrast .e-pv-visible-sign-tab-header {
+        border-bottom: 2px solid #fff;
+    }
+    .fluent .e-pv-visible-sign-tab-header {
+        border-bottom: 1px solid #D7D7D7;
+    }
+    .fluent .e-pv-visible-sign-tab-content-footer {
+        border-top: 1px solid #D7D7D7;
+    }
+    .fluent-dark .e-pv-visible-sign-tab-header {
+        border-bottom: 1px solid #fff;
+    }
+    .fluent-dark .e-pv-visible-sign-tab-header-item.active .e-pv-visible-sign-tab-header-item-text::after {
+        background-color: #0078d4;
+    }
+    .fluent-dark .e-pv-visible-sign-tab-content-footer {
+        border-top: 1px solid #D7D7D7;
+    }
+</style>
+@*custom code end*@
+<script type="text/javascript">
+    function leftPad(str, length, padChar) {
+        while (str.length < length) {
+            str = padChar + str;
+        }
+        return str;
+    }
+    function formatDate(inputDate) {
+        var month = leftPad(String(inputDate.getMonth() + 1), 2, '0');
+        var date = leftPad(String(inputDate.getDate()), 2, '0');
+        var year = String(inputDate.getFullYear()).slice(-2);
+        return month + '-' + date + '-' + year;
+    }
+    var createElement = ej.base.createElement;
+    var isNullOrUndefined = ej.base.isNullOrUndefined;
+    var toolbarObj;
+    var viewer;
+    var msgWarning;
+    var msgError;
+    var msgSuccess;
+    var existingFieldDropdown;
+    var documentData;
+    // Specifies whether the document has a digital signature or not.
+    var hasDigitalSignature = false;
+    var openDocument;
+    var fileName;
+    var addVisibleSignatureUrl = '@addVisibleSignatureUrl';
+    var apiUrl = '@validateSignatureUrl';
+    var errorVisible = false;
+    var successVisible = false;
+    var warningVisible = false;
+    var displayModes = ['Image only', 'With signer details', 'Signer details only'];
+    var x = 24;
+    var y = 12;
+    var width = 200;
+    var height = 120;
+    var showSignatureImageGroup = true;
+    var defaultDescriptionValues = {
+        signer: 'James Carter',
+        reason: 'I am the Author',
+        location: 'Austin',
+        date: formatDate(new Date())
+    };
+    var descriptionCheckboxes = {
+        signer: null,
+        reason: null,
+        location: null,
+        date: null
+    };
+    var descriptionTextboxes = {
+        signer: null,
+        reason: null,
+        location: null,
+        date: null
+    };
+    var signatureType;
+    var displayMode;
+    var digestAlgorithm;
+    var existingField;
+    var defaultSignImage = "data:image/png;base64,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";
+    var imageUrls = [defaultSignImage];
+    var selectedImageIndex = 0;
+    function xValueChanged(args) {
+        x = args.value;
+    }
+    function yValueChanged(args) {
+        y = args.value;
+    }
+    function widthValueChanged(args) {
+        width = args.value;
+    }
+    function heightValueChanged(args) {
+        height = args.value;
+    }
+    function handleCheckboxChange(field, checked) {
+        const textbox = getTextboxElement(field);
+        if (!textbox) return;
+        if (field === 'date') {
+            textbox.enabled = checked;
+        }
+        else if (textbox.enabled !== undefined) {
+            textbox.enabled = checked;
+        }
+        else {
+            textbox.disabled = !checked;
+        }
+    }
+    function getTextboxElement(field) {
+        switch (field) {
+            case 'signer':
+                return document.getElementById('visibleSign_textbox_signer')?.ej2_instances?.[0] ||
+                    document.getElementById('visibleSign_textbox_signer');
+            case 'reason':
+                return document.getElementById('visibleSign_textbox_reason')?.ej2_instances?.[0] ||
+                    document.getElementById('visibleSign_textbox_reason');
+            case 'location':
+                return document.getElementById('visibleSign_textbox_location')?.ej2_instances?.[0] ||
+                    document.getElementById('visibleSign_textbox_location');
+            case 'date':
+                return document.getElementById('visibleSign_datepicker')?.ej2_instances?.[0];
+            default:
+                return null;
+        }
+    }
+    function hideSignImagesGroup (isHide) {
+        if (isNullOrUndefined(isHide)) {
+            isHide = false;
+        }
+        addSignaturebutton.element.parentElement.hidden = isHide;
+        var signImagesGroup = document.getElementById('visibleSign_uploaded_images');
+        if (!isNullOrUndefined(signImagesGroup)) {
+            signImagesGroup.hidden = isHide;
+        }
+    }
+    function handleSignImagesVisibility (isChecked) {
+        showSignatureImageGroup = isChecked;
+        hideSignImagesGroup(!isChecked);
+        displayModeDropdown.enabled = isChecked;
+        if (isChecked) {
+            displayModeDropdown.value = displayModes[1];
+        }
+        else {
+            displayModeDropdown.value = displayModes[2];
+        }
+    }
+    function openDocument() {
+        document.getElementById('fileUpload').click();
+    }
+    function addSignature(args) {
+        var field = viewer.retrieveFormFields();
+        var signatureFieldCount = 0;
+        var signaturesCount = 0;
+        for (var i = 0; i < field.Count; i++) {
+            if (field[i].Type.ToString() == ("SignatureField")) {
+                signatureFieldCount++;
+            }
+            if (field[i].Value != "" && field[i].Value != null && field[i].Type.ToString() == ("SignatureField")) {
+                signaturesCount++;
+            }
+        }
+        if (signatureFieldCount == signaturesCount) {
+            if (!hasDigitalSignature) {
+                toolbarObj.items[1].disabled = false;
+            }
+        }
+    }
+    function browseOpen(args) {
+        var browseButton = document.getElementById('e-pv-visible-sign-image-uploader').querySelector('.e-file-select-wrap button');
+        if (!isNullOrUndefined(browseButton)) {
+            browseButton.click();
+        }
+    }
+    function handleImageClick (args, index)  {
+        selectedImageIndex = index;
+        renderImageList(true);
+    }
+    function handleDeleteImage (args, index)  {
+        args.stopPropagation();
+        if (index <= 0) {
+            return;
+        }
+        imageUrls.splice(index, 1);
+        if (selectedImageIndex >= index) {
+            selectedImageIndex--;
+        }
+        renderImageList(true, index);
+    }
+    function createImageDiv (index, parentElement)  {
+        var imageDiv = createElement('div', { className: 'e-pv-visible-sign-image-wrapper' });
+        imageDiv.setAttribute('data-index', index.toString());
+        imageDiv.onclick = function(args) { handleImageClick(args, Number(this.getAttribute('data-index'))); };
+        var buttonDiv = createElement('button', { className: 'e-pv-visible-sign-image-delete' });
+        buttonDiv.onclick = function (args) { handleDeleteImage(args, Number(this.parentElement.getAttribute('data-index'))); };
+        var buttonObj = new ej.buttons.Button({
+            iconCss: 'e-icons e-close',
+            cssClass: 'e-round'
+        });
+        var imageElem = createElement('img');
+        imageElem.src = imageUrls[index];
+        imageElem.alt = 'Signature ' + (index + 1).toString();
+        parentElement.appendChild(imageDiv);
+        imageDiv.appendChild(buttonDiv);
+        buttonObj.appendTo(buttonDiv);
+        imageDiv.appendChild(imageElem);
+    }
+    function renderImageList (isRerender, removedIndex)  {
+        if (isNullOrUndefined(isRerender)) {
+            isRerender = false;
+        }
+        if (isRerender) {
+            var imageLists = ej.base.selectAll('.e-pv-visible-sign-uploaded-images');
+            imageLists.forEach(function(imageList)  {
+                var imageDivsLength = imageList.children.length;
+                while (imageDivsLength < imageUrls.length) {
+                    createImageDiv(imageDivsLength, imageList);
+                    imageDivsLength = imageList.children.length;
+                }
+                if (imageDivsLength > 1) {
+                    if (isNullOrUndefined(removedIndex)) {
+                        removedIndex = imageDivsLength - 1;
+                    }
+                    while (imageDivsLength > imageUrls.length) {
+                        if (removedIndex <= 0 || removedIndex >= imageDivsLength) {
+                            removedIndex = imageDivsLength - 1;
+                        }
+                        imageList.removeChild(imageList.children[removedIndex]);
+                        imageDivsLength = imageList.children.length;
+                    }
+                }
+                var imageElements = Array.from(imageList.children);
+                imageElements.forEach(function(element, i) {
+                    element.setAttribute('data-index', i.toString());
+                    element.classList.toggle('selected', i === selectedImageIndex);
+                });
+            });
+        }
+        else {
+            var imageList = createElement('div', { className: 'e-pv-visible-sign-uploaded-images' });
+            imageUrls.forEach(function(_, index)  {
+                createImageDiv(index, imageList);
+            });
+            return imageList;
+        }
+    }
+    function blobToBase64(blob) {
+        return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onloadend = function () { resolve(reader.result); };
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+    }
+    var uploaderApiPath = {
+        saveUrl: 'https://document.syncfusion.com/web-services/pdf-viewer/api/FileUploader/Save',
+        removeUrl: 'https://document.syncfusion.com/web-services/pdf-viewer/api/FileUploader/Remove'
+    };
+    var uploaderObj = new ej.inputs.Uploader({
+        allowedExtensions: '.jpg,.jpeg,.png',
+        dropArea: '.e-pv-visible-sign-tab-panel',
+        asyncSettings: uploaderApiPath,
+    });
+    uploaderObj.success = function (args) {
+        var fileData = null;
+        if (!isNullOrUndefined(args.file) && !isNullOrUndefined(args.file.rawFile)) {
+            fileData = args.file.rawFile;
+        }
+        if (!isNullOrUndefined(fileData) && fileData instanceof Blob) {
+            var imageBase64Promise = blobToBase64(fileData);
+            imageBase64Promise
+                .then(function (imageBase64) {
+                    uploaderObj.clearAll();
+                    imageUrls.push(imageBase64);
+                    selectedImageIndex = imageUrls.length - 1;
+                    renderImageList(true);
+                })
+                .catch(function (error) {
+                    console.error('Error converting uploaded image to blob', error);
+                });
+        } else {
+            console.error('Unexpected file data type:', typeof fileData);
+        }
+    };
+    uploaderObj.appendTo('#visibleSign_uploader');
+    function onFileSuccess(args) {
+        var fileData = null;
+        if (!isNullOrUndefined(args.file) && !isNullOrUndefined(args.file.rawFile)) {
+            fileData = args.file.rawFile;
+        }
+        if (!isNullOrUndefined(fileData) && fileData instanceof Blob) {
+            var imageBase64Promise = blobToBase64(fileData);
+            imageBase64Promise
+                .then(function(imageBase64) {
+                    if (uploaderObj && uploaderObj.element) {
+                        uploaderObj.clearAll();
+                    }
+                    imageUrls.push(imageBase64);
+                    selectedImageIndex = imageUrls.length - 1;
+                    renderImageList(true);
+                })
+                .catch(function(error) {
+                    console.error('Error converting uploaded image to blob', error);
+                });
+        } else {
+            console.error('Unexpected file data type:', typeof fileData);
+        }
+    }
+    function getRequestBody(pdfData) {
+        var jsonObject = {
+            pdfdata: pdfData,
+            signatureType: (signatureTypeDropdown.value).toUpperCase(),
+            displayMode: (displayModeDropdown.value).toUpperCase(),
+            digestAlgorithm: (digestAlgorithmDropdown.value).toUpperCase()
+        };
+        if (showSignatureImageGroup && (displayMode != displayModes[2])) {
+            var selectedImageData = imageUrls[selectedImageIndex];
+            jsonObject.imagedata = selectedImageData;
+        }
+        if (descriptionCheckboxes.signer.checked) {
+            jsonObject.signerName = descriptionTextboxes.signer.value;
+        }
+        if (descriptionCheckboxes.reason.checked) {
+            jsonObject.reason = descriptionTextboxes.reason.value;
+        }
+        if (descriptionCheckboxes.location.checked) {
+            jsonObject.location = descriptionTextboxes.location.value;
+        }
+        if (descriptionCheckboxes.date.checked) {
+            jsonObject.date = formatDate(descriptionTextboxes.date.value);
+        }
+        if (activeTab === 0) { // Create new
+            jsonObject.isSignatureField = false;
+            jsonObject.signatureBounds = JSON.stringify({
+                x: x,
+                y: y,
+                height: height,
+                width: width
+            });
+        }
+        else { // choose existing
+            jsonObject.isSignatureField = true;
+        }
+        return jsonObject;
+    }
+    function signDocument() {
+        var signDocumentButton = document.getElementById('visibleSign_button_signDocument').ej2_instances[0];
+        try {
+        var pdfBlobData = viewer.saveAsBlob();
+        pdfBlobData
+            .then(function(data) {
+                var fileReader = new FileReader();
+                fileReader.readAsDataURL(data);
+                fileReader.onload = function(event)  {
+                    var pdfData = event.target ? event.target.result : '';
+                    var request = new XMLHttpRequest();
+                    var jsonObject = getRequestBody(pdfData);
+                    var requestData = JSON.stringify(jsonObject);
+                    request.open('POST', addVisibleSignatureUrl, true);
+                    request.setRequestHeader('Content-type', 'application/json; charset=UTF-8');
+                    request.onload = function()  {
+                        if (request.status === 200) {
+                            documentData = request.responseText;
+                            viewer.load(request.responseText, null);
+                            viewer.fileName = fileName;
+                            viewer.downloadFileName = fileName;
+                            signDocumentButton.disabled = true;
+                        }
+                    };
+                    request.onerror = function()  {
+                        console.error('Error in server', request.statusText);
+                    };
+                    request.send(requestData);
+                };
+                fileReader.onerror = function()  {
+                    console.error('Error reading blob as base 64', fileReader.error);
+                };
+            });
+        }
+        catch (error) {
+            console.error('Error converting blob', error);
+        }
+    }
+    function documentLoaded(args) {
+        var viewer = document.getElementById('visibleSign_pdfViewer').ej2_instances[0];
+        var signDocumentButton = document.getElementById('visibleSign_button_signDocument').ej2_instances[0];
+        var pdfViewerToolbar = document.getElementById('visibleSign_pdfViewer_toolbar').ej2_instances[0];
+        fileName = args.documentName;
+        function validateSign(pdfData) {
+            var postData = {
+                documentData: pdfData
+            };
+            var options = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(postData)
+            };
+            var validateSignFetch = fetch(apiUrl, options);
+            validateSignFetch
+                .then(function (response) { return response.json(); })
+                .then(function (body) {
+                    body = JSON.parse(body);
+                    if (body.successVisible || body.warningVisible || body.errorVisible)
+                        signDocumentButton.disabled = true;
+                    if (!body.downloadVisibility)
+                        pdfViewerToolbar.items[0].disabled = false;
+                    if ((body.successVisible)) {
+                        setTimeout(function () {
+                            successMessageObj.content = body.message;
+                            successMessageObj.visible = true;
+                            successMessageObj.dataBind();
+                        }, 1000);
+                        setTimeout(function () {
+                            successMessageObj.visible = false;
+                        }, 5000);
+                    }
+                    if ((body.warningVisible)) {
+                        warningMessageObj.content = body.message;
+                        warningMessageObj.visible = true;
+                    }
+                    if (body.errorVisible) {
+                        errorMessageObj.content = body.message;
+                        errorMessageObj.visible = true;
+                    }
+                });
+        }
+        if (isNullOrUndefined(documentData) || !documentData.startsWith('data:application/pdf;base64,')) {
+            var viewerPdfData = viewer.saveAsBlob();
+            viewerPdfData
+                .then(function (data) {
+                    return blobToBase64(data);
+                })
+                .then(function (base64string) {
+                    documentData = base64string;
+                    validateSign(base64string);
+                })
+                .catch(function (error) {
+                    console.error('Error converting blob', error);
+                });
+        }
+        else {
+            validateSign(documentData);
+        }
+    }
+    function downloadClicked(args) {
+        var viewer = document.getElementById('visibleSign_pdfViewer').ej2_instances[0];
+        viewer.download();
+    }
+    function readFile(args) {
+        var upoadedFiles = args.target.files;
+        if (args.target.files[0] !== null) {
+            var uploadedFile = upoadedFiles[0];
+            fileName = upoadedFiles[0].name;
+            if (uploadedFile) {
+                var reader = new FileReader();
+                reader.readAsDataURL(uploadedFile);
+                // tslint:disable-next-line
+                reader.onload = function (e) {
+                    toolbarObj.items[2].disabled = true;
+                    let uploadedFileUrl = e.currentTarget.result;
+                    documentData = uploadedFileUrl;
+                    viewer.load(uploadedFileUrl, null);
+                    viewer.fileName = fileName;
+                    viewer.downloadFileName = fileName;
+                };
+            }
+        }
+    }
+    // Add this variable outside any function at the script level
+    var activeTab = 0;
+    function setActiveTab(index) {
+        var createNewGroup = document.getElementById('visibleSign_createNew_exclusive');
+        var existingFieldGroup = document.getElementById('visibleSign_existingField_exclusive');
+        var createNewHeader = document.getElementById('visibleSign_header_createNew');
+        var existingFieldHeader = document.getElementById('visibleSign_header_existingField');
+        // Remove the local declaration of activeTab and just use the global one
+        if (activeTab === index) {
+            return;
+        }
+        activeTab = index;
+        createNewHeader.classList.remove('active');
+        existingFieldHeader.classList.remove('active');
+        if (activeTab === 0) {
+            createNewGroup.hidden = false;
+            existingFieldGroup.hidden = true;
+            createNewHeader.classList.add('active');
+        }
+        else if (activeTab === 1) {
+            createNewGroup.hidden = true;
+            existingFieldGroup.hidden = false;
+            existingFieldHeader.classList.add('active');
+        }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        viewer = document.getElementById('visibleSign_pdfViewer').ej2_instances[0];
+        viewer.documentLoad = documentLoaded;
+        toolbarObj = document.getElementById('visibleSign_pdfViewer_toolbar').ej2_instances[0];
+        toolbarObj.items[0].disabled = true;
+        successMessageObj = document.getElementById('visibleSign_message_success').ej2_instances[0];
+        warningMessageObj = document.getElementById('visibleSign_message_warning').ej2_instances[0];
+        errorMessageObj = document.getElementById('visibleSign_message_error').ej2_instances[0];
+        if (!isNullOrUndefined(document.querySelector('.e-pv-visible-sign-uploaded-images'))) {
+            var defaultImageContainer = document.querySelector('.e-pv-visible-sign-uploaded-images');
+            if (defaultImageContainer.children.length == 1) {
+                (defaultImageContainer.children[0].children[0]).src = defaultSignImage;
+                (defaultImageContainer.children[0]).onclick = function (args) { handleImageClick(args, 0); };
+            }
+        }
+        ['signer', 'reason', 'location', 'date'].forEach(function(field)  {
+            descriptionCheckboxes[field] = document.getElementById('visibleSign_checkbox_' + field).ej2_instances[0];
+            if (field === 'date') {
+                descriptionTextboxes[field] = document.getElementById('visibleSign_datepicker').ej2_instances[0];
+            }
+            else {
+                descriptionTextboxes[field] = document.getElementById('visibleSign_textbox_' + field);
+            }
+        });
+        existingFieldDropdown = document.getElementById('visibleSign_dropdown_existingField').ej2_instances[0];
+        displayModeDropdown = document.getElementById('visibleSign_dropdown_displayMode').ej2_instances[0];
+        signatureTypeDropdown = document.getElementById('visibleSign_dropdown_signatureType').ej2_instances[0];
+        digestAlgorithmDropdown = document.getElementById('visibleSign_dropdown_digestAlgorithm').ej2_instances[0];
+        addSignaturebutton = document.getElementById('visibleSign_button_addSignature').ej2_instances[0];
+        document.getElementById('visibleSign_textbox_reason').ej2_instances[0].value = "I am the Author";
+        document.getElementById('visibleSign_textbox_signer').ej2_instances[0].value = "James Carter";
+        document.getElementById('visibleSign_textbox_location').ej2_instances[0].value = "Austin";
+        var today = new Date();
+        var datePicker = document.getElementById('visibleSign_datepicker').ej2_instances[0];
+        datePicker.value = today;
+        datePicker.max = today;
+        document.getElementById('visibleSign_numerictextbox_x').ej2_instances[0].value.x = "24";
+        var createNewHeader = document.getElementById('visibleSign_header_createNew');
+        createNewHeader.onclick = function () {
+            setActiveTab(0);
+        };
+        var existingFieldHeader = document.getElementById('visibleSign_header_existingField');
+        existingFieldHeader.onclick = function () {
+            setActiveTab(1);
+        };
+    })
+</script>
+@*custom code end*@
+@section Title{
+    <title>ASP.NET MVC PDF Viewer Visible Digital Signature Example - Syncfusion Demos </title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Visible Digital Signature in ASP.NET MVC PDF Viewer Control</h1>
+}

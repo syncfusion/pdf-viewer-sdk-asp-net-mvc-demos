@@ -1,0 +1,715 @@
+@using Syncfusion.EJ2
+@using Syncfusion.EJ2.PdfViewer
+@{
+    ViewData["Title"] = "PdfTextExtractor";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section ControlsSection{
+    <div class="control-section">
+        <div class="content-wrapper">
+            <input id="fileUpload" type="file" accept=".pdf" style="display:none" />
+            <div id="desktopToolbarContainer" class="e-pdf-toolbar"></div>
+            <div id="mobileToolbarContainer" class="e-pdf-toolbar" style="display:none"></div>
+            <div id="container_wrapper">
+                @Html.EJS().PdfViewer("pdfviewer").DocumentPath("https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf").ResourceUrl("https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib").EnableToolbar(false).EnableNavigationToolbar(false).EnableAnnotationToolbar(false).EnableCommentPanel(false).ContextMenuOption(ContextMenuAction.None).AnnotationAdd("onAnnotationAdd").DocumentLoad("onDocumentLoad").PageChange("onPageChange").Created("onPdfViewerCreated").Render()
+            </div>
+            <div id="extractTextDialog">
+                <div class="extract-container">
+                    <div id="directExtractionOptions">
+                        <div class="page-selector-wrap"><input type="text" id="pageSelector" /></div>
+                        <span id="extractionStatusText"></span>
+                    </div>
+                    <div class="e-card extract-card">
+                        <div class="e-card-header extract-card-header">
+                            <span id="cardHeaderTitle" class="extract-card-title"></span>
+                            <button type="button" id="dialogClipboardCopyBtn" class="extract-copy-btn" title="Copy to clipboard">
+                                <span class="e-icons e-copy"></span>
+                            </button>
+                        </div>
+                        <div id="dialogCardContentArea" class="e-card-content extract-card-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@section Meta{
+                    <meta name="description" content="This example demonstrates the Text Extractor feature in ASP.NET MVC PDF Viewer control.Learn how it works and how to integrate it into your application."/>
+                }
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample demonstrates the text extraction features of PDF Viewer such as extracting text from the entire PDF document, a specific page, or a selected area, and copying the extracted text to clipboard.</p>
+    </div>
+}
+@section Description{
+   <div id="description">
+    <p>
+        The PDF Viewer component enables you to extract text content from PDF files. This sample demonstrates extracting text from the entire PDF document, a specific page, or a bounded area drawn with a rectangle annotation, and copying or downloading the extracted text.
+    </p>
+
+    <p><strong>Key Features</strong></p>
+    <ul>
+        <li>Extract text from the entire PDF document using <code>extractText</code></li>
+        <li>Extract text from a specific page or a custom selection of pages</li>
+        <li>Extract text from a bounded area using a rectangle annotation and the Select Area toolbar button</li>
+        <li>Multi-page text selection with a checkbox drop-down</li>
+        <li>Copy extracted text to the clipboard</li>
+        <li>Download the extracted text as a text file</li>
+    </ul>
+
+    <p><strong>Documentation Links</strong></p>
+    <ul>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/how-to/extract-text">Text Extraction</a></li>
+        <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/toolbar-customization/primary-toolbar">Toolbar Customization</a></li>
+    </ul>
+
+    <p><strong>More Resources</strong></p>
+    <ul>
+        <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html">PDF Viewer API Reference</a></li>
+        <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+    </ul>
+</div>
+
+}
+
+<style>
+    .control-section { width: 100%; }
+    .content-wrapper { position: relative; }
+    .e-pdf-toolbar { border: none !important; background: transparent !important; box-shadow: none !important; }
+    .e-pdf-toolbar .e-toolbar-items { background: transparent !important; border: none !important; }
+    #container_wrapper { width: 100%; position: relative; }
+    .extract-disabled { opacity: 0.4 !important; pointer-events: none !important; cursor: not-allowed !important; }
+    #action-description, #description { margin-top: 10px; }
+    #action-description { border: none; background: transparent; color: inherit; padding: 0; margin: 10px 0; }
+    #description ul { margin: 8px 0; padding-left: 20px; }
+    #description li { margin-bottom: 6px; }
+    #description a { color: #3b82f6; text-decoration: none; }
+    #description a:hover { text-decoration: underline; }
+    #directExtractionOptions { display: flex; align-items: center; gap: 12px; }
+    .page-selector-wrap { flex: 0 0 200px; width: 200px; }
+    #extractionStatusText { white-space: nowrap; font-size: 13px; opacity: 0.7; }
+    #desktopToolbarContainer, #mobileToolbarContainer { margin-bottom: 8px; }
+    #directExtractionOptions .e-multiselect, #directExtractionOptions .e-control-wrapper, #directExtractionOptions .e-input-group { width: 200px !important; }
+    .extract-card { overflow: hidden; }
+    .extract-card-header, .extract-card .e-card-header { display: flex !important; justify-content: flex-start !important; align-items: center !important; }
+    .extract-card-title { flex: 1; text-align: left !important; }
+    .extract-copy-btn { margin-left: auto; background: transparent; border: none; outline: none; box-shadow: none; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .extract-copy-btn:hover, .extract-copy-btn:focus, .extract-copy-btn:active { background: transparent; border: none; outline: none; box-shadow: none; }
+    .extract-card-content { max-height: 280px; overflow-y: auto; padding: 16px; white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
+    .extract-container { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    #dialogCardContentArea { overflow-y: auto !important; }
+    .extract-card .e-card-header-caption, .extract-card .e-card-header-title { text-align: left !important; }
+    @@media (max-width: 768px) { #extractTextDialog .e-dlg-content { padding: 12px; } }
+</style>
+
+@section PreScripts {
+    <script>
+        function onPdfViewerCreated() {
+            var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+            pdfviewer.rectangleSettings = { author: 'Guest', fillColor: 'transparent', strokeColor: '#0078D4', thickness: 2, opacity: 1 };
+            if (typeof pdfviewer.zoomChange === 'undefined' || pdfviewer.zoomChange === null) {
+                pdfviewer.zoomChange = onZoomChange;
+            }
+            pdfviewer.dataBind();
+        }
+    </script>
+    <script type="text/javascript">
+        var uiStrings = {
+            selectArea: 'Select Area', extractSelectedText: 'Extract selected text', extractText: 'Extract Text',
+            previousPage: 'Previous Page', nextPage: 'Next Page', zoomIn: 'Zoom In', zoomOut: 'Zoom Out',
+            textSelection: 'Text Selection', pan: 'Pan', print: 'Print', cancel: 'Cancel',
+            extract: 'Extract', copy: 'Copy to clipboard', copied: 'Copied!',
+            currentPage: 'Current page', noPage: 'No page', allPages: 'All pages',
+            noPageSelected: 'No page selected', noTextSelected: 'No text selected'
+        };
+        var runtimeRectangles = [], extractionMode = 'direct', pageTexts = [], totalPages = 0,
+            isLoading = false, copySuccess = false, selectedArea = null, dialogObj = null,
+            pageSelectorObj = null, pageOptions = [];
+        var desktopToolbarObj = null, mobileToolbarObj = null;
+        var isMobile = (typeof ej !== 'undefined' && ej.base && ej.base.Browser && ej.base.Browser.isDevice) || window.innerWidth <= 768;
+        function updateSelectionToolState(activeToolId) {
+            var selectTool = document.getElementById('text_selection_tool');
+            var panTool = document.getElementById('pan_tool');
+            if (selectTool) {
+                selectTool.classList.add('e-pv-tbar-btn');
+                selectTool.classList.toggle('e-pv-select', activeToolId === 'text_selection_tool');
+            }
+            if (panTool) {
+                panTool.classList.add('e-pv-tbar-btn');
+                panTool.classList.toggle('e-pv-select', activeToolId === 'pan_tool');
+            }
+        }
+        function refreshPageOptions() {
+            var currentPage = document.getElementById('pdfviewer').ej2_instances[0].currentPageNumber || 1;
+            pageOptions = [{ text: uiStrings.currentPage, value: 'current' }]
+                .concat(Array.from({ length: totalPages }, function (_, i) { return i + 1; })
+                    .filter(function (pageNumber) { return pageNumber !== currentPage; })
+                    .map(function (pageNumber) { return { text: String(pageNumber), value: String(pageNumber) }; }));
+            if (pageSelectorObj) { pageSelectorObj.dataSource = pageOptions; pageSelectorObj.dataBind(); }
+        }
+        function onAnnotationAdd(args) {
+            var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+            if (args.annotationType !== 'Rectangle') return;
+            runtimeRectangles.push({ pageIndex: args.pageIndex, bounds: args.bounds || args.annotationBound, annotation: args.annotation });
+            if (args.annotationSettings) {
+                args.annotationSettings.strokeColor = '#0078D4';
+                args.annotationSettings.fillColor = 'transparent';
+                args.annotationSettings.thickness = 2;
+            }
+            if (args.annotation) {
+                args.annotation.strokeColor = '#0078D4';
+                args.annotation.fillColor = 'transparent';
+                args.annotation.thickness = 2;
+            }
+            var src = args.annotationBound || args.bounds;
+            if (src) {
+                selectedArea = {
+                    x: src.left != null ? src.left : (src.x || 0),
+                    y: src.top != null ? src.top : (src.y || 0),
+                    width: src.width || 0,
+                    height: src.height || 0
+                };
+                pdfviewer.annotationModule.setAnnotationMode('None');
+            }
+        }
+        function onDocumentLoad() {
+            var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+            updatePageNavigation();
+            updateSelectionToolState('text_selection_tool');
+            totalPages = pdfviewer.pageCount || 0;
+            refreshPageOptions();
+            runtimeRectangles.length = 0;
+            selectedArea = null;
+        }
+        function getBounds(b) {
+            if (!b) return { x: 0, y: 0, width: 0, height: 0 };
+            return {
+                x: (b.x != null ? b.x : b.X != null ? b.X : b.left != null ? b.left : b.Left) || 0,
+                y: (b.y != null ? b.y : b.Y != null ? b.Y : b.top != null ? b.top : b.Top) || 0,
+                width: (b.width != null ? b.width : b.Width) || 0,
+                height: (b.height != null ? b.height : b.Height) || 0
+            };
+        }
+        function getPageText(result) {
+            if (result && result.pageText) return result.pageText;
+            if (result && Array.isArray(result.textData)) return result.textData.map(function (item) { return item.text || ''; }).join('\n');
+            if (typeof result === 'string') return result;
+            return '';
+        }
+        function buildTextFromBounds(items, spaceItems) {
+            spaceItems = spaceItems || [];
+            var lines = [], currentLine = '', previousY = null, previousHeight = null, previousBounds = null;
+            var punctuationRegex = /^[.,;:!?)\]}]/;
+            function hasExplicitSpaceBetween(prev, curr) {
+                var previousRight = prev.x + prev.width;
+                var currentLeft = curr.x;
+                for (var s = 0; s < spaceItems.length; s++) {
+                    var spaceBounds = getBounds(spaceItems[s].bounds || spaceItems[s].Bounds);
+                    var spaceLeft = spaceBounds.x;
+                    var spaceRight = spaceBounds.x + spaceBounds.width;
+                    var previousBottom = prev.y + prev.height;
+                    var currentBottom = curr.y + curr.height;
+                    var lineBottom = (previousBottom + currentBottom) / 2;
+                    var verticalTolerance = Math.max(prev.height, curr.height, 4) * 0.5;
+                    var belongsToSameLine = Math.abs(spaceBounds.y - lineBottom) <= verticalTolerance;
+                    var liesBetweenCharacters = spaceLeft >= previousRight - 1 && spaceRight <= currentLeft + 1;
+                    if (belongsToSameLine && liesBetweenCharacters) return true;
+                }
+                return false;
+            }
+            items.forEach(function (item) {
+                var text = item.text || item.Text || '';
+                var b = getBounds(item.bounds || item.Bounds);
+                if (!text.trim()) return;
+                var lineTolerance = Math.max(b.height, previousHeight != null ? previousHeight : b.height) * 0.45;
+                var isNewLine = previousY !== null && Math.abs(b.y - previousY) > lineTolerance;
+                if (isNewLine) {
+                    if (currentLine.trim()) lines.push(currentLine.trim());
+                    currentLine = '';
+                    previousBounds = null;
+                }
+                if (previousBounds && currentLine) {
+                    var previousRight = previousBounds.x + previousBounds.width;
+                    var gap = b.x - previousRight;
+                    var explicitSpace = hasExplicitSpaceBetween(previousBounds, b);
+                    if (explicitSpace && !punctuationRegex.test(text) && currentLine.slice(-1) !== ' ') {
+                        currentLine += ' ';
+                    } else if (!explicitSpace) {
+                        var averageHeight = (previousBounds.height + b.height) / 2;
+                        var fallbackWordGap = averageHeight * 0.55;
+                        if (gap > fallbackWordGap && !punctuationRegex.test(text) && currentLine.slice(-1) !== ' ') {
+                            currentLine += ' ';
+                        }
+                    }
+                }
+                currentLine += text.trim();
+                previousBounds = b;
+                previousY = b.y;
+                previousHeight = b.height;
+            });
+            if (currentLine.trim()) lines.push(currentLine.trim());
+            return lines.join('\n').replace(/\s+([.,;:!?])/g, '$1').trim();
+        }
+        function buildAllPagesText() {
+            if (!pageTexts || pageTexts.length === 0) return '';
+            return pageTexts.map(function (p) { return (p.text || '').trim(); }).filter(Boolean).join('\n');
+        }
+        function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function selectedValues() { return (pageSelectorObj && pageSelectorObj.value) || []; }
+        var splitItems = [{ text: uiStrings.extractSelectedText, iconCss: 'e-icons e-extract-page', id: 'extractSelectedText' }];
+        function handleSelectArea() {
+            var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+            pdfviewer.rectangleSettings = { author: 'Guest', fillColor: 'transparent', strokeColor: '#0078D4', thickness: 2, opacity: 1 };
+            pdfviewer.annotationModule.setAnnotationMode('Rectangle');
+        }
+        function handleSplitSelect(args) {
+            var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+            if (!args || !args.item || !args.item.id) return;
+            var hasRectangleAnnotation = (pdfviewer.annotationCollection || []).some(function (a) {
+                return a.shapeAnnotationType === 'Square' || a.shapeAnnotationType === 'Rectangle' || a.subject === 'Rectangle';
+            });
+            if (args.item.id === 'extractSelectedText') {
+                if (!hasRectangleAnnotation) return;
+                onExtractSelectedAreaText();
+            }
+        }
+        function onPageChange() {
+            updatePageNavigation();
+            refreshPageOptions();
+        }
+        function updatePageNavigation() {
+            var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+            if (!viewer) return;
+            var previousPageEl = document.getElementById('previous_page');
+            var nextPageEl = document.getElementById('next_page');
+            var previousPageParent = previousPageEl ? previousPageEl.parentElement : null;
+            var nextPageParent = nextPageEl ? nextPageEl.parentElement : null;
+            if (!previousPageParent || !nextPageParent) return;
+            if (viewer.currentPageNumber === 1) {
+                if (desktopToolbarObj) desktopToolbarObj.enableItems(previousPageParent, false);
+                if (desktopToolbarObj) desktopToolbarObj.enableItems(nextPageParent, true);
+            } else if (viewer.currentPageNumber === viewer.pageCount) {
+                if (desktopToolbarObj) desktopToolbarObj.enableItems(previousPageParent, true);
+                if (desktopToolbarObj) desktopToolbarObj.enableItems(nextPageParent, false);
+            } else {
+                if (desktopToolbarObj) desktopToolbarObj.enableItems(previousPageParent, true);
+                if (desktopToolbarObj) desktopToolbarObj.enableItems(nextPageParent, true);
+            }
+        }
+        function onZoomChange(args) {
+            if (!args || typeof args.zoomValue !== 'number') return;
+            var zoomInEl = document.getElementById('zoom_in');
+            var zoomOutEl = document.getElementById('zoom_out');
+            var zoomInParent = zoomInEl ? zoomInEl.parentElement : null;
+            var zoomOutParent = zoomOutEl ? zoomOutEl.parentElement : null;
+            if (!zoomInParent || !zoomOutParent || !desktopToolbarObj) return;
+            if (args.zoomValue === 10) {
+                desktopToolbarObj.enableItems(zoomInParent, true);
+                desktopToolbarObj.enableItems(zoomOutParent, false);
+            } else if (args.zoomValue === 400) {
+                desktopToolbarObj.enableItems(zoomInParent, false);
+                desktopToolbarObj.enableItems(zoomOutParent, true);
+            } else {
+                desktopToolbarObj.enableItems(zoomInParent, true);
+                desktopToolbarObj.enableItems(zoomOutParent, true);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            desktopToolbarObj = new ej.navigations.Toolbar({
+                items: [
+                    { prefixIcon: 'e-icons e-folder', id: 'file_Open', tooltipText: 'Open' },
+                    { prefixIcon: 'e-icons e-save', tooltipText: 'Save', id: 'save' },
+                    { prefixIcon: 'e-icons e-chevron-left', id: 'previous_page', tooltipText: uiStrings.previousPage, align: 'Center' },
+                    { prefixIcon: 'e-icons e-chevron-right', id: 'next_page', tooltipText: uiStrings.nextPage, align: 'Center' },
+                    { prefixIcon: 'e-icons e-circle-add', id: 'zoom_in', tooltipText: uiStrings.zoomIn, align: 'Center' },
+                    { prefixIcon: 'e-icons e-circle-remove', id: 'zoom_out', tooltipText: uiStrings.zoomOut, align: 'Center' },
+                    { type: 'Separator', tooltipText: 'separator', align: 'Center' },
+                    { prefixIcon: 'e-icons e-mouse-pointer', id: 'text_selection_tool', align: 'Center', tooltipText: uiStrings.textSelection },
+                    { prefixIcon: 'e-icons e-pan', id: 'pan_tool', align: 'Center', tooltipText: uiStrings.pan },
+                    { type: 'Separator', tooltipText: 'separator', align: 'Center' },
+                    { template: '<button id="desktopSelectArea"></button>', align: 'Center', tooltipText: uiStrings.selectArea },
+                    { id: 'extractText', prefixIcon: 'e-icons e-extract-page', tooltipText: uiStrings.extractText, align: 'Center' },
+                    { prefixIcon: 'e-icons e-print', tooltipText: uiStrings.print, id: 'print', align: 'Right' }
+                ],
+                clicked: handleDesktopToolbarClick,
+                cssClass: 'e-pv-toolbar'
+            });
+            desktopToolbarObj.appendTo('#desktopToolbarContainer');
+            mobileToolbarObj = new ej.navigations.Toolbar({
+                overflowMode: 'Scrollable',
+                items: [
+                    { prefixIcon: 'e-icons e-chevron-left', id: 'mobilePreviousPage', tooltipText: uiStrings.previousPage, align: 'Center' },
+                    { prefixIcon: 'e-icons e-chevron-right', id: 'mobileNextPage', tooltipText: uiStrings.nextPage, align: 'Center' },
+                    { prefixIcon: 'e-icons e-zoom-in', id: 'mobileZoomIn', tooltipText: uiStrings.zoomIn, align: 'Center' },
+                    { prefixIcon: 'e-icons e-zoom-out', id: 'mobileZoomOut', tooltipText: uiStrings.zoomOut, align: 'Center' },
+                    { prefixIcon: 'e-icons e-mouse-pointer', id: 'mobileSelection', tooltipText: uiStrings.textSelection, align: 'Center' },
+                    { prefixIcon: 'e-icons e-pan', id: 'mobilePan', tooltipText: uiStrings.pan, align: 'Center' },
+                    { template: '<button id="mobileSelectArea"></button>', align: 'Center', tooltipText: uiStrings.selectArea },
+                    { prefixIcon: 'e-icons e-extract-page', id: 'mobileExtractText', tooltipText: uiStrings.extractText, align: 'Center' },
+                    { prefixIcon: 'e-icons e-print', id: 'mobilePrint', tooltipText: uiStrings.print, align: 'Center' }
+                ],
+                clicked: handleMobileToolbarClick
+            });
+            mobileToolbarObj.appendTo('#mobileToolbarContainer');
+            var selectAreaSplitBtn = new ej.splitbuttons.SplitButton({ iconCss: 'e-icons e-frame-custom', items: splitItems, click: handleSelectArea, select: onExtractSelectedAreaText });
+            selectAreaSplitBtn.appendTo('#desktopSelectArea');
+            var mobileSelectAreaSplitBtn = new ej.splitbuttons.SplitButton({ iconCss: 'e-icons e-frame-custom', items: splitItems, click: handleSelectArea, select: onExtractSelectedAreaText });
+            mobileSelectAreaSplitBtn.appendTo('#mobileSelectArea');
+            function updateToolbarVisibility() {
+                isMobile = (typeof ej !== 'undefined' && ej.base && ej.base.Browser && ej.base.Browser.isDevice) || window.innerWidth <= 768;
+                document.getElementById('desktopToolbarContainer').style.display = isMobile ? 'none' : '';
+                document.getElementById('mobileToolbarContainer').style.display = isMobile ? '' : 'none';
+                var containerDiv = document.getElementById('container');
+                if (containerDiv) containerDiv.style.height = isMobile ? '500px' : '640px';
+                if (dialogObj) { dialogObj.width = isMobile ? '95%' : '560px'; dialogObj.dataBind(); }
+            }
+            updateToolbarVisibility();
+            window.addEventListener('resize', updateToolbarVisibility);
+            var fileInput = document.getElementById('fileUpload');
+            fileInput.addEventListener('change', function (e) {
+                var file = e.target.files && e.target.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+                    runtimeRectangles = []; selectedArea = null;
+                    pdfviewer.documentPath = ev.currentTarget.result;
+                    pdfviewer.fileName = file.name;
+                    pdfviewer.downloadFileName = file.name;
+                };
+                reader.readAsDataURL(file);
+            });
+            function handleDesktopToolbarClick(args) {
+                var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+                var itemId = args.item && args.item.id;
+                if (!itemId) return;
+                switch (itemId) {
+                    case 'file_Open': document.getElementById('fileUpload').click(); break;
+                    case 'text_selection_tool':
+                        updateSelectionToolState('text_selection_tool');
+                        pdfviewer.interactionMode = 'TextSelection';
+                        break;
+                    case 'pan_tool':
+                        updateSelectionToolState('pan_tool');
+                        pdfviewer.interactionMode = 'Pan';
+                        break;
+                    case 'previous_page': pdfviewer.navigation.goToPreviousPage(); break;
+                    case 'next_page': pdfviewer.navigation.goToNextPage(); break;
+                    case 'zoom_in': pdfviewer.magnification.zoomIn(); break;
+                    case 'zoom_out': pdfviewer.magnification.zoomOut(); break;
+                    case 'extractText': onExtractPageText(); break;
+                    case 'save': pdfviewer.download(); break;
+                    case 'print': pdfviewer.print.print(); break;
+                }
+            }
+            function handleMobileToolbarClick(args) {
+                var itemId = args.item && args.item.id;
+                var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+                if (!itemId) return;
+                switch (itemId) {
+                    case 'mobileSelection':
+                        updateSelectionToolState('text_selection_tool');
+                        pdfviewer.interactionMode = 'TextSelection';
+                        break;
+                    case 'mobilePan':
+                        updateSelectionToolState('pan_tool');
+                        pdfviewer.interactionMode = 'Pan';
+                        break;
+                    case 'mobilePreviousPage': pdfviewer.navigation.goToPreviousPage(); break;
+                    case 'mobileNextPage': pdfviewer.navigation.goToNextPage(); break;
+                    case 'mobileZoomIn': pdfviewer.magnification.zoomIn(); break;
+                    case 'mobileZoomOut': pdfviewer.magnification.zoomOut(); break;
+                    case 'mobileExtractText': onExtractPageText(); break;
+                    case 'mobilePrint': pdfviewer.print.print(); break;
+                }
+            }
+            function performExtraction(pagesToExtract) {
+                var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+                isLoading = true; pageTexts = []; renderDialogBody();
+                var pagesToProcess = Array.from(pagesToExtract).sort(function (a, b) { return a - b; });
+                if (pagesToProcess.indexOf(0) !== -1) {
+                    var seen = new Set(); seen.add(pdfviewer.currentPageNumber || 1);
+                    pagesToProcess.forEach(function (p) { if (p !== 0) seen.add(p); });
+                    pagesToProcess = Array.from(seen).sort(function (a, b) { return a - b; });
+                }
+                var collected = [];
+                (async function () {
+                    for (var i = 0; i < pagesToProcess.length; i++) {
+                        var pageNum = pagesToProcess[i], pageIndex = pageNum - 1;
+                        try {
+                            var pv = document.getElementById('pdfviewer').ej2_instances[0];
+                            var result = await pv.extractText(pageIndex, pageIndex, 'TextOnly');
+                            collected.push({ page: pageNum, text: (getPageText(result).trim() || '[No text found]') });
+                        } catch (e) { collected.push({ page: pageNum, text: '[Error extracting page]' }); }
+                        pageTexts = collected.slice(); renderDialogBody();
+                    }
+                    pageTexts = collected; isLoading = false; renderDialogBody();
+                })();
+            }
+            function onExtractPageText() {
+                var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+                extractionMode = 'direct'; totalPages = pdfviewer.pageCount || 0;
+                performExtraction(new Set([0]));
+                setTimeout(function () {
+                    dialogObj.show();
+                    setTimeout(function () {
+                        if (pageSelectorObj) { pageSelectorObj.value = ['current']; pageSelectorObj.dataBind(); }
+                    }, 100);
+                }, 50);
+            }
+            function onExtractSelectedAreaText() {
+                  var pdfviewer = document.getElementById('pdfviewer').ej2_instances[0];
+            var hasRectangleAnnotation = (pdfviewer.annotationCollection || []).some(function (a) {
+                return a.shapeAnnotationType === 'Square' || a.shapeAnnotationType === 'Rectangle' || a.subject === 'Rectangle';
+            });
+                if (!hasRectangleAnnotation) return;
+                extractionMode = 'bounded';
+                isLoading = true;
+                renderDialogBody();
+                dialogObj.show();
+                var rectangles = (pdfviewer.annotationCollection || []).filter(function (a) {
+                    return a.shapeAnnotationType === 'Square' || a.subject === 'Rectangle';
+                });
+                if (!rectangles.length) { pageTexts = []; isLoading = false; renderDialogBody(); return; }
+                (async function () {
+                    var collected = [];
+                    try {
+                        for (var i = 0; i < rectangles.length; i++) {
+                            var rect = rectangles[i];
+                            var annotationBounds = rect.bounds || (rect.annotation && rect.annotation.bounds) || (rect.annotation && rect.annotation.wrapper && rect.annotation.wrapper.bounds);
+                            var b = getBounds(annotationBounds);
+                            var pageIndex = typeof rect.pageIndex === 'number' ? rect.pageIndex : (typeof rect.pageNumber === 'number' ? rect.pageNumber - 1 : 0);
+                            try {
+                                var pv = document.getElementById('pdfviewer').ej2_instances[0];
+                                var result = await pv.extractText(rect.pageNumber, rect.pageNumber, 'TextAndBounds');
+                                var items = (result && result.textData) || [];
+                                var bx = b.x, by = b.y, bw = b.width, bh = b.height;
+                                var selectedItems = items.filter(function (item) {
+                                    var text = item.text || item.Text || '';
+                                    if (text === '\r' || text === '\n' || text === '\r\n') return false;
+                                    var ib = getBounds(item.bounds || item.Bounds);
+                                    var centerX = ib.x + (ib.width / 2);
+                                    var centerY = ib.y + (ib.height / 2);
+                                    return (centerX >= bx && centerX <= bx + bw && centerY >= by && centerY <= by + bh);
+                                });
+                                var spaceItems = selectedItems.filter(function (item) {
+                                    return (item.text || item.Text || '') === ' ';
+                                });
+                                var filteredItems = selectedItems
+                                    .filter(function (item) { return (item.text || item.Text || '').trim() !== ''; })
+                                    .sort(function (a, c) {
+                                        var A = getBounds(a.bounds || a.Bounds);
+                                        var C = getBounds(c.bounds || c.Bounds);
+                                        var tolerance = Math.max(A.height, C.height) * 0.45;
+                                        return Math.abs(A.y - C.y) > tolerance ? A.y - C.y : A.x - C.x;
+                                    });
+                                var rectText = buildTextFromBounds(filteredItems, spaceItems)
+                                    .replace(/\n/g, ' ')
+                                    .replace(/\s+/g, ' ')
+                                    .replace(/[.,]/g, '')
+                                    .replace(/\s+([.,;:!?])/g, '$1')
+                                    .trim();
+                                if (rectText) collected.push({ page: pageIndex + 1, text: rectText });
+                            } catch (e) {
+                                if (window && window.console) window.console.error('Error extracting rectangle text', e);
+                            }
+                            pageTexts = collected.slice();
+                            renderDialogBody();
+                        }
+                        pageTexts = collected;
+                        renderDialogBody();
+                    } finally {
+                        isLoading = false;
+                        renderDialogBody();
+                    }
+                })();
+            }
+            function compareBounds(a, c) {
+                var A = getBounds(a.bounds || a.Bounds), C = getBounds(c.bounds || c.Bounds);
+                return Math.abs(A.y - C.y) > 5 ? A.y - C.y : A.x - C.x;
+            }
+            pageSelectorObj = new ej.dropdowns.MultiSelect({
+                width: '200px',
+                popupWidth: '200px',
+                popupHeight: '250px',
+                mode: 'CheckBox',
+                showDropDownIcon: true,
+                showSelectAll: true,
+                showClearButton: false,
+                dataSource: pageOptions,
+                value: ['current'],
+                fields: { text: 'text', value: 'value' },
+                change: handlePageSelection
+            });
+            pageSelectorObj.appendTo('#pageSelector');
+            function handlePageSelection(args) {
+                var values = (args.value || []);
+                if (values.length === 0) { pageTexts = []; renderDialogBody(); return; }
+                if (values.indexOf('current') !== -1 && values.length === 1) { performExtraction(new Set([0])); return; }
+                var selectedSet = new Set();
+                values.forEach(function (v) {
+                    if (v === 'current') { selectedSet.add(0); return; }
+                    var p = parseInt(v, 10);
+                    if (!isNaN(p)) selectedSet.add(p);
+                });
+                if (selectedSet.size === 0) { pageTexts = []; renderDialogBody(); return; }
+                performExtraction(selectedSet);
+            }
+            dialogObj = new ej.popups.Dialog({
+                buttons: [
+                    { buttonModel: { content: uiStrings.cancel, cssClass: 'e-outline' }, click: closeDialog },
+                    { buttonModel: { content: uiStrings.extract, isPrimary: true }, click: handleExtractClick }
+                ],
+                isModal: true,
+                visible: false,
+                showCloseIcon: true,
+                closeOnEscape: true,
+                width: '560px',
+                header: uiStrings.extractText
+            });
+            dialogObj.appendTo('#extractTextDialog');
+            function getStatusLine() {
+                var sv = selectedValues();
+                if (!sv.length) return 'No page selected';
+                if (sv.includes('current') && sv.length === 1) return 'Current page selected';
+                var numericPages = sv.filter(function (x) { return x !== 'current'; }).length;
+                var selectedPageCount = numericPages + (sv.indexOf('current') !== -1 ? 1 : 0);
+                if (selectedPageCount === totalPages) return 'All pages selected';
+                return selectedPageCount + ' of ' + totalPages + ' pages selected';
+            }
+            function renderDialogBody() {
+                var headerTitle = document.getElementById('cardHeaderTitle');
+                var contentArea = document.getElementById('dialogCardContentArea');
+                if (!headerTitle || !contentArea) return;
+                if (extractionMode === 'bounded') {
+                    headerTitle.textContent = uiStrings.selectArea;
+                } else if (pageTexts.length === 0) {
+                    headerTitle.textContent = uiStrings.noPage;
+                } else {
+                    var sv = selectedValues();
+                    if (sv.indexOf('current') !== -1 && sv.length === 1) {
+                        headerTitle.textContent = uiStrings.currentPage;
+                    } else if (pageTexts.length === totalPages) {
+                        headerTitle.textContent = totalPages + ' ' + uiStrings.allPages;
+                    } else {
+                        headerTitle.textContent = pageTexts.length + ' ' + uiStrings.allPages;
+                    }
+                }
+
+                var statusEl = document.getElementById('extractionStatusText');
+                if (statusEl && extractionMode === 'direct') statusEl.textContent = getStatusLine();
+                var directOptions = document.getElementById('directExtractionOptions');
+                if (directOptions) directOptions.style.display = extractionMode === 'direct' ? '' : 'none';
+                if (isLoading && pageTexts.length === 0) {
+                    contentArea.innerHTML = '<span style="color:#aaa;font-style:italic;opacity:0.7;">' + uiStrings.extractText + '…</span>';
+                } else if (!isLoading && pageTexts.length === 0) {
+                    contentArea.innerHTML = '<span style="color:#aaa;font-style:italic;opacity:0.7;">' +
+                        (extractionMode === 'bounded' ? uiStrings.noTextSelected : uiStrings.noPageSelected) + '</span>';
+                } else if (extractionMode === 'direct') {
+                    contentArea.innerHTML = pageTexts.map(function (pt) {
+                        return '<div style="margin-bottom:18px;"><div style="font-weight:700;margin-bottom:6px;">Page ' +
+                            pt.page + '</div><div>' + escapeHtml(pt.text) + '</div></div>';
+                    }).join('');
+                } else {
+                    contentArea.textContent = buildAllPagesText();
+                }
+
+                var hasText = pageTexts.some(function (item) { return item.text && item.text.trim().length > 0; });
+                var extractBtn = document.querySelector('#extractTextDialog .e-footer-content button:last-child');
+                if (extractBtn) {
+                    if (!hasText || isLoading) {
+                        extractBtn.classList.add('extract-disabled');
+                        extractBtn.disabled = true;
+                    } else {
+                        extractBtn.classList.remove('extract-disabled');
+                        extractBtn.disabled = false;
+                    }
+                }
+            }
+            var observer = new MutationObserver(function () {
+                var copyBtn = document.getElementById('dialogClipboardCopyBtn');
+                if (copyBtn && !copyBtn.__bound) {
+                    copyBtn.addEventListener('click', handleCopyClick);
+                    copyBtn.__bound = true;
+                }
+            });
+            observer.observe(document.getElementById('extractTextDialog'), { childList: true, subtree: true });
+            function fallbackCopyToClipboard(text) {
+                try {
+                    var textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    textArea.style.position = 'fixed';
+                    textArea.style.top = '-9999px';
+                    textArea.style.left = '-9999px';
+                    textArea.style.opacity = '0';
+                    textArea.style.pointerEvents = 'none';
+                    textArea.style.zIndex = '-1';
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    setCopySuccess(true);
+                    setTimeout(function () { setCopySuccess(false); }, 2000);
+                } catch (err) { /* ignore */ }
+            }
+            function copyToClipboard(text) {
+                if (!text || !text.trim()) return;
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(function () {
+                        setCopySuccess(true);
+                        setTimeout(function () { setCopySuccess(false); }, 2000);
+                    }).catch(function () { fallbackCopyToClipboard(text); });
+                } else {
+                    fallbackCopyToClipboard(text);
+                }
+            }
+            function setCopySuccess(flag) {
+                copySuccess = flag;
+                var btn = document.getElementById('dialogClipboardCopyBtn');
+                if (!btn) return;
+                btn.title = copySuccess ? uiStrings.copied : uiStrings.copy;
+                var icon = btn.querySelector('.e-icons');
+                if (icon) {
+                    if (copySuccess) { icon.classList.remove('e-copy'); icon.classList.add('e-check'); }
+                    else { icon.classList.remove('e-check'); icon.classList.add('e-copy'); }
+                }
+            }
+            function handleCopyClick() {
+                var text = buildAllPagesText();
+                if (text && text.trim()) copyToClipboard(text);
+            }
+            function handleExtractClick() {
+                var text = buildAllPagesText();
+                if (text && text.trim() && text.indexOf('[No text found]') === -1) {
+                    try {
+                        var el = document.createElement('a');
+                        el.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+                        el.download = 'extracted-text-' + Date.now() + '.txt';
+                        document.body.appendChild(el);
+                        el.click();
+                        document.body.removeChild(el);
+                        URL.revokeObjectURL(el.href);
+                    } catch (err) { /* ignore */ }
+                }
+                closeDialog();
+            }
+            function closeDialog() {
+                try { dialogObj.hide(); } catch (e) { /* noop */ }
+                pageTexts = [];
+                copySuccess = false;
+                extractionMode = 'direct';
+                if (pageSelectorObj) {
+                    pageSelectorObj.value = ['current'];
+                    pageSelectorObj.dataBind();
+                }
+            }
+        });
+    </script>
+}
+@section Title{
+    <title>ASP.NET MVC PDF Viewer Pdf Text Extractor Example - Syncfusion Demos</title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Pdf Text Extractor in ASP.NET MVC PDF Viewer Control</h1>
+}

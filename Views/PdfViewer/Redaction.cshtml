@@ -1,0 +1,71 @@
+@using Syncfusion.EJ2
+@{
+    ViewData["Title"] = "Redaction";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section ControlsSection{
+    <div class="control-section">
+        @Html.EJS().PdfViewer("pdfviewer").DocumentPath("https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf").ResourceUrl("https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib").DocumentLoad("documentLoad").ToolbarSettings(new Syncfusion.EJ2.PdfViewer.PdfViewerToolbarSettings { ShowTooltip = true, ToolbarItems = "OpenOption UndoRedoTool PageNavigationTool MagnificationTool PanTool SelectionTool CommentTool SubmitForm AnnotationEditTool RedactionEditTool FormDesignerEditTool SearchOption PrintOption DownloadOption" }).Render()
+    </div>
+}
+
+@section Meta{
+                    <meta name="description" content="This example demonstrates the Redaction feature in ASP.NET MVC PDF Viewer control.Learn how it works and how to integrate it into your application.Check now."/>
+                }
+@section ActionDescription{
+    <div id="action-description">
+        <p>The `PDF Viewer` includes support for redaction annotations, enabling users to permanently remove sensitive or confidential information from PDF files. This feature offers a straightforward and effective redaction process, allowing secure content management directly within the viewer interface.</p>
+    </div>
+}
+@section Description{
+   <div id="description">
+            <p>
+                This sample demonstrates the redaction feature of the PDF Viewer, which lets users permanently remove sensitive or confidential information from PDF files. Users can select redaction areas on one or multiple pages, customize the redaction properties, then click the Redact button to permanently remove the marked content and reload the updated document into the viewer.
+            </p>
+            <p><strong>Key Features</strong></p>
+            <ul>
+                <li>Add redaction annotations to mark sensitive content for removal</li>
+                <li>Customize redaction annotation properties</li>
+                <li>Redact content across one or multiple pages</li>
+                <li>Permanently remove marked content by applying redaction</li>
+                <li>Reload the redacted document into the PDF Viewer after applying redaction</li>
+                <li>Redaction toolbar shown via <code>toolbar.showRedactionToolbar</code></li>
+            </ul>
+
+            <p><strong>Documentation Links</strong></p>
+            <ul>
+                <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/redaction">Redaction</a></li>
+                <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/annotation/annotation-event">Annotation Events</a></li>
+                <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/toolbar-customization/primary-toolbar">Toolbar Customization</a></li>
+            </ul>
+            <p><strong>More Resources</strong></p>
+            <ul>
+                <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET MVC PDF Viewer API Reference</a></li>
+                <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+            </ul>
+</div>
+}
+@*custom code start*@
+<style>
+
+    #pdfviewer {
+        display: block;
+        height: 641px;
+    }
+
+</style>
+<script>
+    function documentLoad() {
+
+        var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+        viewer.toolbar.showRedactionToolbar(true);
+    }
+</script>
+@*custom code end*@
+@section Title{
+    <title>ASP.NET MVC PDF Viewer Redaction Example - Syncfusion Demos </title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Redaction in ASP.NET MVC PDF Viewer Control</h1>
+}

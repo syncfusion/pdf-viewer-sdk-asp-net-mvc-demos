@@ -1,0 +1,1397 @@
+@using Syncfusion.EJ2
+@{
+ViewData["Title"] = "Primary Toolbar Customization";
+Layout = "~/Views/Shared/_Layout.cshtml";
+string serviceUrl = VirtualPathUtility.ToAbsolute("~/api/PdfViewer/");
+}
+
+@section ControlsSection{
+<div class="control-section">
+    <div class="col-lg-9 pdfviewer-control-section">
+        @Html.EJS().PdfViewer("pdfviewer").DocumentPath("https://cdn.syncfusion.com/content/pdf/pdf-succinctly.pdf").ResourceUrl("https://cdn.syncfusion.com/ej2/23.2.6/dist/ej2-pdfviewer-lib").EnableCommentPanel(true).ShowNotificationDialog(false).Created("created").Render()
+    </div>
+
+    <div class="col-lg-3 property-section-pdfviewer">
+        <div class="property-panel-header">Select Toolbar Items</div>
+        <div class="toolbar-dropdown">
+            <button id="toolbarDropdownButton" class="toolbar-dropdown-button" type="button" aria-expanded="false">
+                <span id="toolbarDropdownText">7 selected</span>
+                <span class="toolbar-dropdown-arrow">&#9662;</span>
+            </button>
+            <div id="toolbarItems" class="toolbar-checkbox-list toolbar-checkbox-popup">
+                <label class="toolbar-checkbox-select-all">
+                    <input id="toolbarSelectAllChk" type="checkbox" checked>
+                    <span>Select All</span>
+                </label>
+                <div class="toolbar-checkbox-divider"></div>
+                <label class="toolbar-checkbox-item"><input type="checkbox" value="OpenOption" checked>
+                <span>Open</span></label>
+                <label class="toolbar-checkbox-item"><input type="checkbox" value="PageNavigationTool" checked>
+                <span>Previous Page / Next Page / Page Number</span></label>
+                <label class="toolbar-checkbox-item"><input type="checkbox" value="MagnificationTool" checked>
+                <span>Zoom In / Zoom Out</span></label>
+                <label class="toolbar-checkbox-item"><input type="checkbox" value="AnnotationEditTool" checked>
+                <span>Edit Annotation</span></label>
+                <label class="toolbar-checkbox-item"><input type="checkbox" value="SearchOption" checked>
+                <span>Text Search</span></label>
+                <label class="toolbar-checkbox-item"><input type="checkbox" value="PrintOption" checked>
+                <span>Print</span></label>
+                <label class="toolbar-checkbox-item"><input type="checkbox" value="DownloadOption" checked>
+                <span>Download</span></label>
+            </div>
+        </div>
+        <button id="customizeToolbar" class="e-btn e-primary">Customize</button>
+
+        <div class="add-item-section">
+            <div class="property-panel-header">Custom Toolbar Item</div>
+            <div class="text-customization-container">
+                <div class="style-group">
+                    <label class="dropdown-label">Select Item Type</label>
+                    <div class="e-input-group ptc-select-wrap">
+                        <select id="customItemType" class="e-dropdown-input ptc-select-input">
+                            <option value="">-- Select Item Type --</option>
+                            <option value="text">Add Text Button</option>
+                            <option value="icon">Select Icon Button</option>
+                        </select>
+                        <span class="e-input-group-icon e-icons e-caret-down ptc-select-arrow" aria-hidden="true"></span>
+                    </div>
+                </div>
+
+                <div id="textSection" style="display:none;">
+                    <button id="createTextButtonBtn" type="button" class="e-btn e-primary ptc-create-text-btn">
+                        Create Text Button
+                    </button>
+                    <div class="ptc-section-hint">
+                        Open the dialog to name your button and pick its style (font size, text/background/border colors).
+                    </div>
+
+                    <div id="textSelectedSummary" class="selected-item-summary" style="display:none;">
+                        <div class="style-label">Selected Button</div>
+                        <div class="selected-item-preview">
+                            <button id="textSelectedPreviewBtn" type="button" class="ptc-preview-btn ptc-selected-preview-btn">
+                                Custom Button
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="iconSection" style="display:none;">
+                    <button id="createIconButtonBtn" type="button" class="e-btn e-primary ptc-create-text-btn">
+                        Create Icon Button
+                    </button>
+                    <div class="ptc-section-hint">
+                        Open the dialog to pick an icon from the grid. The icon will appear in your toolbar.
+                    </div>
+
+                    <div id="iconSelectedSummary" class="selected-item-summary" style="display:none;">
+                        <div class="style-label">Selected Icon</div>
+                        <div class="selected-item-preview">
+                            <button id="iconSelectedPreviewBtn" type="button" class="e-tbar-btn e-btn ptc-selected-preview-icon-btn" title="">
+                                <span id="selectedIconDisplay" class="e-icons e-edit"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="property-subheader">API Action</div>
+            <div class="style-group">
+                <div class="e-input-group ptc-select-wrap">
+                    <select id="apiDropdown" class="e-dropdown-input ptc-select-input">
+                        <option value="">-- Select API Action --</option>
+                        <option value="lockPdf">Lock Annotation</option>
+                        <option value="flattenPdf">Flatten PDF</option>
+                        <option value="addWatermark">Add Watermark</option>
+                    </select>
+                    <span class="e-input-group-icon e-icons e-caret-down ptc-select-arrow" aria-hidden="true"></span>
+                </div>
+            </div>
+
+            <div class="ptc-form-actions">
+                <button id="clearFormButton" type="button" class="e-btn e-primary">
+                    Clear
+                </button>
+                <button id="addToolbarButton" type="button" class="e-btn e-primary">
+                    ADD Item
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="textButtonModal" class="e-dlg-container" style="display:none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 20000; backdrop-filter: blur(2px);">
+    <div class="e-dialog" style="position: absolute; width: min(440px, 92vw); max-height: 90vh; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border-radius: 8px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column;">
+        <div class="e-dlg-header-content" style="padding: 14px 18px; font-size: 16px; font-weight: 600; border-bottom: 1px solid #e0e0e0; color: #333;">
+            Create Text Button
+        </div>
+        <div class="e-dlg-content" style="padding: 16px 18px; flex: 1; overflow-y: auto;">
+            <div class="dialog-form ptc-modal-body">
+                <div id="popupError" class="ptc-field-error" style="display:none;"></div>
+
+                <div class="modal-preview-section" style="display: flex; align-items: center; justify-content: center; margin-top: 4px; padding: 18px 12px; background-color: #ffffff; border-radius: 6px; border: 1px solid #e6e6e6;">
+                    <button id="textPreviewBtn" type="button" class="ptc-preview-btn" style="outline: none; padding: 10px 22px; fontWeight: 600; cursor: default; fontSize: 14px; color: #ffffff; backgroundColor: #0d6efd; borderRadius: 4px; border: 1px solid #000000;">
+                        Button
+                    </button>
+                </div>
+
+                <div class="ptc-row two-col" style="display: flex; gap: 14px; width: 100%;">
+                    <div class="style-group" style="flex: 1 1 0; min-width: 0;">
+                        <label for="buttonNameInput" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; color: #333;">
+                            Button Name <span style="color: #dc2626;">*</span>
+                        </label>
+                        <input id="buttonNameInput" type="text" class="e-dropdown-input" placeholder="eg: Export" value="" style="width: 100%; padding: 8px 12px; border: 1px solid #c8c8c8; border-radius: 4px; font-size: 14px; box-sizing: border-box;" />
+                    </div>
+
+                    <div class="style-group" style="flex: 1 1 0; min-width: 0;">
+                        <label for="fontSizeInput" style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; color: #333;">Font Size</label>
+                        <input id="fontSizeInput" type="number" value="14" min="8" max="32" class="e-dropdown-input" style="width: 100%; padding: 8px 12px; border: 1px solid #c8c8c8; border-radius: 4px; font-size: 14px; box-sizing: border-box;" />
+                    </div>
+                </div>
+
+                <div class="ptc-properties-header" style="font-size: 13px; font-weight: 600; color: #333; margin-top: 4px;">Properties</div>
+
+                <div class="ptc-row three-col" style="display: flex; gap: 12px; width: 100%;">
+                    <div class="style-group ptc-color-cell" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px;">
+                        <label for="textColorInput" style="display: block; font-size: 14px; font-weight: 500; color: #333;">Text Color</label>
+                        <input id="textColorInput" type="color" value="#ffffff" style="width: 100%; height: 36px; border: 1px solid #c8c8c8; border-radius: 4px; cursor: pointer; box-sizing: border-box;" />
+                        <span class="ptc-color-hex" style="font-size: 11px; color: #6b7280; letter-spacing: 0.4px;">#FFFFFF</span>
+                    </div>
+
+                    <div class="style-group ptc-color-cell" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px;">
+                        <label for="bgColorInput" style="display: block; font-size: 14px; font-weight: 500; color: #333;">Background Color</label>
+                        <input id="bgColorInput" type="color" value="#0d6efd" style="width: 100%; height: 36px; border: 1px solid #c8c8c8; border-radius: 4px; cursor: pointer; box-sizing: border-box;" />
+                        <span class="ptc-color-hex" style="font-size: 11px; color: #6b7280; letter-spacing: 0.4px;">#0D6EFD</span>
+                    </div>
+
+                    <div class="style-group ptc-color-cell" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px;">
+                        <label for="borderColorInput" style="display: block; font-size: 14px; font-weight: 500; color: #333;">Border Color</label>
+                        <input id="borderColorInput" type="color" value="#000000" style="width: 100%; height: 36px; border: 1px solid #c8c8c8; border-radius: 4px; cursor: pointer; box-sizing: border-box;" />
+                        <span class="ptc-color-hex" style="font-size: 11px; color: #6b7280; letter-spacing: 0.4px;">#000000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="e-dlg-footer" style="padding: 12px 18px; border-top: 1px solid #e0e0e0; display: flex; justify-content: flex-end; gap: 8px;">
+            <button id="popupCancelButton" class="e-btn" type="button" style="padding: 6px 16px; background: #f5f5f5; border: 1px solid #d7d7d7; border-radius: 4px; cursor: pointer;">Cancel</button>
+            <button id="popupCreateButton" class="e-btn e-primary" type="button" style="padding: 6px 16px; background: #0d6efd; color: #fff; border: none; border-radius: 4px; cursor: pointer;">Create</button>
+        </div>
+    </div>
+</div>
+
+<div id="iconButtonModal" class="e-dlg-container" style="display:none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 20000; backdrop-filter: blur(2px);">
+    <div class="e-dialog" style="position: absolute; width: min(440px, 92vw); max-height: 90vh; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border-radius: 8px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column;">
+        <div class="e-dlg-header-content" style="padding: 14px 18px; font-size: 16px; font-weight: 600; border-bottom: 1px solid #e0e0e0; color: #333;">
+            Create Icon Button
+        </div>
+        <div class="e-dlg-content" style="padding: 16px 18px; flex: 1; overflow-y: auto;">
+            <div class="dialog-form ptc-modal-body">
+                <div id="iconPopupError" class="ptc-field-error modal-error-message" style="display:none;"></div>
+
+                <div class="ptc-icon-preview" style="display: flex; align-items: center; justify-content: center; min-height: 72px; padding: 18px 12px; background-color: #ffffff; border-radius: 6px; border: 1px solid #e6e6e6;">
+                    <span id="iconPreviewGlyph" class="e-icons e-edit" style="font-size: 28px; color: #0d6efd; background: #e7f1ff; padding: 10px; border-radius: 8px; line-height: 1;"></span>
+                </div>
+
+                <div class="ptc-icon-section-label" style="font-size: 13px; font-weight: 600; color: #333; margin-top: 4px;">Select Icon</div>
+                <div class="ptc-icon-grid-wrap" style="border: 1px solid #d7d7d7; border-radius: 6px; padding: 8px; background: #fff;">
+                    <div id="iconGrid" class="ptc-icon-grid" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="e-dlg-footer" style="padding: 12px 18px; border-top: 1px solid #e0e0e0; display: flex; justify-content: flex-end; gap: 8px;">
+            <button id="iconPopupCancelButton" class="e-btn" type="button" style="padding: 6px 16px; background: #f5f5f5; border: 1px solid #d7d7d7; border-radius: 4px; cursor: pointer;">Cancel</button>
+            <button id="iconPopupCreateButton" class="e-btn e-primary" type="button" style="padding: 6px 16px; background: #0d6efd; color: #fff; border: none; border-radius: 4px; cursor: pointer;">Create</button>
+        </div>
+    </div>
+</div>
+}
+
+@section Meta{
+                    <meta name="description" content="Understand how Primary Toolbar Customization works in ASP.NET MVC PDF Viewer control. This guide covers usage, configuration, and advanced customization."/>
+                }
+
+@section ActionDescription{
+<div id="action-description">
+    <p>This sample demonstrates how to customize the primary toolbar in the PDF Viewer by selecting a specific set of
+    visible items and creating your own custom buttons mapped to viewer APIs.</p>
+</div>
+}
+
+@section Description{
+ <div id='description'>
+                <p>
+                    This sample demonstrates how to customize the primary toolbar of the PDF Viewer by selecting which built-in items to display and by adding custom text or icon buttons that invoke viewer APIs. A property panel provides a checkbox drop-down for built-in toolbar items and a dialog-driven workflow for creating and styling custom buttons mapped to viewer actions.
+                </p>
+
+                <p><strong>Key Features</strong></p>
+                <ul>
+                    <li>Select built-in primary toolbar items via a checkbox drop-down</li>
+                    <li>Add custom text buttons with customizable font size, text color, background color, and border color</li>
+                    <li>Add custom icon buttons by choosing from a scrollable icon grid</li>
+                    <li>Lock Annotation - lock all annotations and form fields using <code>viewer.annotationSettings</code></li>
+                    <li>Flatten PDF - flatten the loaded document via <code>viewer.saveAsBlob()</code> and reload it</li>
+                    <li>Add Watermark - draw a tiled watermark via <code>viewer.saveAsBlob()</code> and reload the document</li>
+                </ul>
+
+                <p><strong>Documentation Links</strong></p>
+                <ul>
+                    <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/toolbar-customization/primary-toolbar">Primary Toolbar Customization</a></li>
+                    <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/annotation/annotation-event">Annotation Events</a></li>
+                </ul>
+
+                <p><strong>More Resources</strong></p>
+                <ul>
+                    <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html"> ASP.NET MVC PDF Viewer API Reference</a></li>
+                    <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+                </ul>
+            </div>
+}
+
+@*custom code start*@
+<style>
+    /* ================================================================
+    Primary Toolbar Customization Sample Styles - React Design Port
+    ================================================================ */
+
+    /* Layout */
+    .control-section {
+        display: flex;
+        gap: 0;
+    }
+
+    .col-lg-9.pdfviewer-control-section {
+        flex: 0 0 75%;
+        border-right: 1px solid #D7D7D7;
+    }
+
+    .col-lg-3.property-section-pdfviewer {
+        flex: 0 0 25%;
+        height: 700px;
+        overflow-y: auto;
+        padding-bottom: 0px;
+        border-left: 1px solid #D7D7D7;
+    }
+
+    #pdfviewer {
+        display: block;
+        height: 700px;
+    }
+
+    /* Mobile */
+    @@media (max-width: 767px) {
+        .control-section {
+            flex-wrap: wrap;
+        }
+
+        .col-lg-9.pdfviewer-control-section,
+        .col-lg-3.property-section-pdfviewer {
+            flex: 0 0 100%;
+            border: none;
+        }
+
+        #pdfviewer {
+            height: 360px;
+        }
+
+        .col-lg-3.property-section-pdfviewer {
+            margin-top: 12px;
+            height: auto;
+            border-top: 1px solid #D7D7D7;
+        }
+    }
+
+    .property-panel-header {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .property-subheader {
+        font-size: 14px;
+        font-weight: 600;
+        margin-top: 14px;
+        margin-bottom: 4px;
+    }
+
+    /* Toolbar dropdown styles */
+    .toolbar-dropdown {
+        position: relative;
+        width: 100%;
+    }
+
+    .toolbar-dropdown-button {
+        width: 100%;
+        min-height: 36px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid #c8c8c8;
+        border-radius: 4px;
+        background: #fff;
+        cursor: pointer;
+        box-sizing: border-box;
+        font-size: 13px;
+        color: #333;
+        transition: all 0.2s ease;
+    }
+
+    .toolbar-dropdown-button:hover {
+        border-color: #0d6efd;
+        background: #f8fbff;
+    }
+
+    .toolbar-dropdown-button:focus {
+        outline: none;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.1);
+    }
+
+    .toolbar-dropdown-button[aria-expanded="true"] {
+        border-color: #0d6efd;
+        background: #f8fbff;
+    }
+
+    .toolbar-dropdown-arrow {
+        font-size: 11px;
+        color: #666;
+        transition: transform 0.2s ease;
+    }
+
+    .toolbar-dropdown-button[aria-expanded="true"] .toolbar-dropdown-arrow {
+        transform: rotate(180deg);
+        color: #0d6efd;
+    }
+
+    .toolbar-checkbox-popup {
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px;
+        border: 1px solid #c8c8c8;
+        border-radius: 4px;
+        background: #fff;
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        z-index: 1500;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        max-height: 260px;
+        overflow-y: auto;
+    }
+
+    .toolbar-dropdown-button[aria-expanded="true"] ~ .toolbar-checkbox-popup {
+        display: flex;
+    }
+
+    .toolbar-checkbox-select-all {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #0d6efd;
+        cursor: pointer;
+        padding: 2px 0;
+    }
+
+    .toolbar-checkbox-divider {
+        height: 1px;
+        background: #e6e6e6;
+        margin: 6px 0 2px;
+    }
+
+    .toolbar-checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        cursor: pointer;
+        padding: 4px 0;
+    }
+
+    .toolbar-checkbox-item input[type="checkbox"] {
+        margin: 0;
+        cursor: pointer;
+        accent-color: #0d6efd;
+    }
+
+    #customizeToolbar {
+        margin-top: 12px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Add item section */
+    .add-item-section {
+        margin-top: 16px;
+        border-top: 1px solid #e0e0e0;
+        padding-top: 12px;
+    }
+
+    .text-customization-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .dropdown-label {
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 0;
+    }
+
+    .style-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 8px;
+    }
+
+    .style-label {
+        font-size: 11px;
+        color: #5a6b85;
+        letter-spacing: 0.3px;
+        margin: 0;
+    }
+
+    .e-dropdown-input {
+        width: 100%;
+        padding: 6px 28px 6px 10px;
+        font-size: 13px;
+        border: 1px solid #c8c8c8;
+        border-radius: 4px;
+        background: #fff;
+        box-sizing: border-box;
+    }
+
+    .e-dropdown-input:focus {
+        outline: none;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.1);
+    }
+
+    .ptc-select-wrap {
+        position: relative;
+    }
+
+    .ptc-select-input {
+        width: 100%;
+        padding: 6px 28px 6px 10px;
+        font-size: 13px;
+        border: 1px solid #c8c8c8;
+        border-radius: 4px;
+        background: #fff;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        box-sizing: border-box;
+    }
+
+    .ptc-select-input:focus {
+        outline: none;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.1);
+    }
+
+    .ptc-select-arrow {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #0d6efd;
+        font-size: 11px;
+    }
+
+    /* Icon grid */
+    .ptc-icon-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+    }
+
+    .ptc-icon-grid-item {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #d7d7d7;
+        background: #fff;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        color: #555;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    .ptc-icon-grid-item > .e-icons {
+        pointer-events: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        line-height: 1;
+    }
+
+    .ptc-icon-grid-item:hover {
+        background: #f5f7fa;
+        border-color: #c8d3e0;
+        color: #0d6efd;
+    }
+
+    .ptc-icon-grid-item.selected,
+    .ptc-icon-grid-item.selected:hover {
+        background: #fff;
+        border-color: #0d6efd;
+        color: #0d6efd;
+        box-shadow: 0 0 0 1px #0d6efd inset;
+    }
+
+    /* Selected summary card */
+    .selected-item-summary {
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: #f1f6ff;
+        border: 1px solid #d6e2ff;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .selected-item-summary .style-label {
+        font-size: 11px;
+        color: #5a6b85;
+        letter-spacing: 0.3px;
+        margin: 0;
+    }
+
+    .selected-item-preview {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 6px 4px 2px;
+    }
+
+    .ptc-selected-preview-btn {
+        outline: none;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .ptc-selected-preview-icon-btn {
+        min-width: 36px;
+        min-height: 32px;
+        padding: 4px 8px;
+        background: #ffffff;
+        border: 1px solid #d6e2ff;
+        border-radius: 4px;
+        color: #0d6efd;
+    }
+
+    .ptc-selected-preview-icon-btn .e-icons {
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    /* Create button styles */
+    .ptc-create-text-btn {
+        width: 100%;
+        margin-top: 6px;
+        padding: 8px;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+    .ptc-section-hint {
+        margin-top: 4px;
+        font-size: 11px;
+        color: #7c8aa3;
+        line-height: 1.4;
+    }
+
+    /* Form action row */
+    .ptc-form-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+        width: 100%;
+    }
+
+    .ptc-form-actions > .e-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        width: auto;
+    }
+
+    /* Modal layout */
+    .dialog-form.ptc-modal-body {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .modal-preview-section {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 4px;
+        padding: 18px 12px;
+        background-color: #ffffff;
+        border-radius: 6px;
+        border: 1px solid #e6e6e6;
+    }
+
+    .ptc-preview-btn {
+        outline: none;
+    }
+
+    /* Dialog body rows */
+    .ptc-row {
+        display: flex;
+        gap: 14px;
+        width: 100%;
+    }
+
+    .ptc-row.two-col > .style-group {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .ptc-row.three-col {
+        gap: 12px;
+    }
+
+    .ptc-row.three-col > .style-group {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .ptc-properties-header {
+        font-size: 13px;
+        font-weight: 600;
+        color: #333;
+        margin-top: 4px;
+    }
+
+    .ptc-color-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .ptc-color-hex {
+        font-size: 11px;
+        color: #6b7280;
+        letter-spacing: 0.4px;
+    }
+
+    /* Icon dialog specific */
+    .ptc-icon-preview {
+        min-height: 72px;
+    }
+
+    .ptc-icon-preview .e-icons {
+        font-size: 28px;
+        color: #0d6efd;
+        background: #e7f1ff;
+        padding: 10px;
+        border-radius: 8px;
+        line-height: 1;
+    }
+
+    .ptc-icon-section-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #333;
+        margin-top: 4px;
+    }
+
+    .ptc-icon-grid-wrap {
+        border: 1px solid #d7d7d7;
+        border-radius: 6px;
+        padding: 8px;
+        background: #fff;
+    }
+
+    /* Error message */
+    .modal-error-message {
+        padding: 10px 12px;
+        background-color: #fff5f5;
+        border: 2px solid #fca5a5;
+        border-radius: 6px;
+        color: #dc2626;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .ptc-field-error {
+        color: #d93025;
+        font-size: 13px;
+        margin-top: 4px;
+        display: none;
+    }
+
+    .ptc-field-error.visible {
+        display: block;
+    }
+
+    /* Dialog container z-index */
+    .e-dlg-container {
+        z-index: 20000 !important;
+    }
+
+    /* Mobile responsive */
+    @@media (max-width: 767px) {
+        .ptc-select-wrap,
+        .ptc-select-input,
+        #customItemType,
+        #apiDropdown {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .toolbar-checkbox-popup.open {
+            left: 0;
+            right: auto;
+            max-width: calc(100vw - 24px);
+        }
+    }
+
+    /* End Primary Toolbar Customization Sample */
+</style>
+@*custom code end*@
+
+<script>
+    /*jshint esversion: 6, loopfunc: true */
+    var primaryToolbarViewer;
+    var defaultSelectedToolbarItems = [
+    'OpenOption', 'PageNavigationTool', 'MagnificationTool',
+    'AnnotationEditTool', 'SearchOption', 'PrintOption', 'DownloadOption'
+    ];
+    var customToolItems = [];
+    var customButtonMappings = {};
+    var availableIcons = [
+    'e-export-pdf', 'e-header', 'e-protect-sheet', 'e-paste-text-only',
+    'e-show-hide-panel', 'e-filter-clear', 'e-edit', 'e-comment-show',
+    'e-print-layout', 'e-link-remove', 'e-break-page', 'e-bookmark',
+    'e-password', 'e-timeline-today', 'e-text-alternative', 'e-more-vertical-1'
+    ];
+    var pendingButton = null;
+    var pendingApi = null;
+    var pendingItemType = '';
+    var selectedIcon = 'e-edit';
+
+    var apiMap = {
+    lockPdf: function () {
+    var viewer = primaryToolbarViewer;
+    viewer.annotationSettings = {
+    isLock: true,
+    allowedInteractions: ['None']
+    };
+    var annotations = viewer.annotationCollection;
+    if (annotations && typeof annotations.forEach === 'function') {
+    annotations.forEach(function (annotation) {
+    annotation.annotationSettings = { isLock: true };
+    if (viewer.annotation && typeof viewer.annotation.editAnnotation === 'function') {
+    viewer.annotation.editAnnotation(annotation);
+}
+});
+}
+if (viewer.formFieldCollections && typeof viewer.formFieldCollections.forEach === 'function') {
+viewer.formFieldCollections.forEach(function (field) {
+if (viewer.formDesignerModule && typeof viewer.formDesignerModule.updateFormField === 'function') {
+viewer.formDesignerModule.updateFormField(field, { isReadOnly: true });
+}
+});
+}
+viewer.isFormDesignerToolbarVisible = false;
+if (viewer.toolbarModule && typeof viewer.toolbarModule.showAnnotationToolbar === 'function') {
+viewer.toolbarModule.showAnnotationToolbar(false);
+}
+},
+flattenPdf: function () {
+var viewer = primaryToolbarViewer;
+if (typeof viewer.saveAsBlob !== 'function') { return; }
+viewer.saveAsBlob().then(function (value) {
+var data = value;
+var reader = new FileReader();
+reader.readAsDataURL(data);
+reader.onload = function () {
+var base64data = reader.result;
+var document = new ej.pdf.PdfDocument(base64data.split(',')[1]);
+// Flatten PDF annotations and form fields.
+document.flatten = true;
+// Save the document.
+var flattened = document.save();
+// Destroy the document.
+document.destroy();
+viewer.load(flattened);
+};
+});
+},
+addWatermark: function () {
+var viewer = primaryToolbarViewer;
+if (!viewer || typeof viewer.saveAsBlob !== 'function') { return; }
+viewer.saveAsBlob().then(function (value) {
+var reader = new FileReader();
+reader.readAsDataURL(value);
+reader.onload = function () {
+try {
+var base64data = reader.result;
+var loadedDocument = new ej.pdf.PdfDocument(base64data.split(',')[1]);
+var watermarkLabel = (viewer && viewer.fileName) ? viewer.fileName.replace(/\.pdf$/i, '') : 'CONFIDENTIAL';
+
+var firstPage = loadedDocument.getPage(0);
+if (!firstPage || !firstPage.size) { return; }
+var imageDataUrl = createTileImageDataUrl(watermarkLabel, {
+width: firstPage.size.width,
+height: firstPage.size.height
+});
+var base64Image = imageDataUrl.split(',')[1];
+if (!base64Image) { return; }
+var bitmap = new ej.pdf.PdfBitmap(base64Image);
+for (var i = 0; i < loadedDocument.pageCount; i++) {
+var page = loadedDocument.getPage(i);
+var pageGraphics = page.graphics;
+var state = pageGraphics.save();
+pageGraphics.setTransparency(0.3);
+pageGraphics.drawImage(bitmap, {
+x: 0, y: 0,
+width: page.size.width, height: page.size.height
+});
+pageGraphics.restore(state);
+}
+var watermarked = loadedDocument.save();
+loadedDocument.destroy();
+viewer.load(watermarked);
+} catch (err) {
+// Fail silently if page size/graphics API issues occur
+}
+};
+});
+}
+};
+
+function createTileImageDataUrl(label, pageSize) {
+var canvas = document.createElement('canvas');
+canvas.width = pageSize.width;
+canvas.height = pageSize.height;
+var ctx = canvas.getContext('2d');
+if (!ctx) { return canvas.toDataURL(); }
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+var text = label || 'CONFIDENTIAL';
+var fontSize = Math.min(canvas.width, canvas.height) * 0.06;
+ctx.font = 'bold ' + fontSize + 'px Arial';
+ctx.fillStyle = 'rgba(255, 0, 0, 1)';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.globalAlpha = 0.3;
+var textWidth = ctx.measureText(text).width;
+var textHeight = fontSize;
+var padding = Math.min(canvas.width, canvas.height) * 0.1;
+var spacingX = textWidth + padding;
+var spacingY = textHeight + padding;
+ctx.translate(canvas.width / 2, canvas.height / 2);
+ctx.rotate(-Math.PI / 4);
+ctx.translate(-canvas.width / 2, -canvas.height / 2);
+for (var y = -canvas.height; y < canvas.height * 2; y += spacingY) {
+for (var x = -canvas.width; x < canvas.width * 2; x += spacingX) {
+ctx.fillText(text, x, y);
+}
+}
+return canvas.toDataURL();
+}
+
+function created() {
+primaryToolbarViewer = document.getElementById('pdfviewer').ej2_instances[0];
+setDefaultSelections();
+wireToolbarDropdown();
+updateSelectionSummary();
+populateIconGrid();
+wireCustomItemTypeDropdown();
+wirePreviewListeners();
+wireModal();
+wireApiDropdown();
+
+// Wire event listeners with null checks
+var customizeToolbarBtn = document.getElementById('customizeToolbar');
+if (customizeToolbarBtn) {
+customizeToolbarBtn.addEventListener('click', updatePrimaryToolbar);
+}
+
+var fileUploadElement = document.getElementById('fileUpload');
+if (fileUploadElement) {
+fileUploadElement.addEventListener('change', onFileChange, false);
+}
+
+var addToolbarBtn = document.getElementById('addToolbarButton');
+if (addToolbarBtn) {
+addToolbarBtn.addEventListener('click', addToolbarButton);
+}
+
+if (primaryToolbarViewer) {
+primaryToolbarViewer.toolbarClick = function (args) {
+executeMappedApi(args);
+};
+}
+}
+
+function updatePrimaryToolbar() {
+if (!primaryToolbarViewer) { return; }
+var selectedBuiltInItems = getSelectedToolbarItems();
+primaryToolbarViewer.toolbarSettings = {
+showTooltip: true,
+toolbarItems: customToolItems.concat(selectedBuiltInItems)
+};
+primaryToolbarViewer.dataBind();
+}
+
+function getSelectedToolbarItems() {
+var selectedValues = [];
+var checkedItems = document.querySelectorAll('#toolbarItems input[type="checkbox"]:checked');
+for (var i = 0; i < checkedItems.length; i++) {
+selectedValues.push(checkedItems[i].value);
+}
+return selectedValues;
+}
+
+function setDefaultSelections() {
+var checkboxItems = document.querySelectorAll('#toolbarItems input[type="checkbox"]');
+for (var i = 0; i < checkboxItems.length; i++) {
+checkboxItems[i].checked = defaultSelectedToolbarItems.indexOf(checkboxItems[i].value) !== -1;
+}
+}
+
+function wireToolbarDropdown() {
+var dropdownButton = document.getElementById('toolbarDropdownButton');
+var toolbarItems = document.getElementById('toolbarItems');
+var selectAllChk = document.getElementById('toolbarSelectAllChk');
+var checkboxItems = document.querySelectorAll('#toolbarItems input[type="checkbox"]:not(#toolbarSelectAllChk)');
+
+if (dropdownButton) {
+dropdownButton.addEventListener('click', function (event) {
+event.stopPropagation();
+var isOpen = dropdownButton.getAttribute('aria-expanded') === 'true';
+dropdownButton.setAttribute('aria-expanded', !isOpen);
+});
+}
+
+var dropdownContainer = document.querySelector('.toolbar-dropdown');
+document.addEventListener('click', function (event) {
+if (dropdownContainer && !dropdownContainer.contains(event.target) && dropdownButton) {
+dropdownButton.setAttribute('aria-expanded', 'false');
+}
+});
+
+// Select All functionality
+if (selectAllChk) {
+selectAllChk.addEventListener('change', function () {
+var isChecked = this.checked;
+for (var i = 0; i < checkboxItems.length; i++) {
+checkboxItems[i].checked = isChecked;
+}
+updateSelectionSummary();
+});
+}
+
+// Individual checkboxes
+for (var i = 0; i < checkboxItems.length; i++) {
+checkboxItems[i].addEventListener('change', function () {
+var allChecked = Array.from(checkboxItems).every(function (cb) { return cb.checked; });
+var someChecked = Array.from(checkboxItems).some(function (cb) { return cb.checked; });
+if (selectAllChk) {
+selectAllChk.checked = allChecked;
+selectAllChk.indeterminate = someChecked && !allChecked;
+}
+updateSelectionSummary();
+});
+}
+}
+
+function updateSelectionSummary() {
+var selectedCount = getSelectedToolbarItems().length;
+var dropdownText = document.getElementById('toolbarDropdownText');
+if (dropdownText) {
+dropdownText.textContent = selectedCount + ' selected';
+}
+}
+
+function wireCustomItemTypeDropdown() {
+var customItemType = document.getElementById('customItemType');
+var textSection = document.getElementById('textSection');
+var iconSection = document.getElementById('iconSection');
+if (customItemType) {
+customItemType.addEventListener('change', function () {
+var value = customItemType.value;
+if (textSection) textSection.style.display = (value === 'text') ? '' : 'none';
+if (iconSection) iconSection.style.display = (value === 'icon') ? '' : 'none';
+if (value !== pendingItemType) {
+pendingButton = null;
+updateTextSummary();
+updateIconSummary();
+}
+pendingItemType = value;
+});
+}
+}
+
+function wirePreviewListeners() {
+var watchedInputs = ['buttonNameInput', 'fontSizeInput', 'textColorInput', 'bgColorInput', 'borderColorInput'];
+for (var i = 0; i < watchedInputs.length; i++) {
+var el = document.getElementById(watchedInputs[i]);
+if (el) {
+el.addEventListener('input', updateButtonPreview);
+el.addEventListener('change', updateButtonPreview);
+}
+}
+}
+
+function wireApiDropdown() {
+var apiDropdown = document.getElementById('apiDropdown');
+if (apiDropdown) {
+apiDropdown.addEventListener('change', function () {
+pendingApi = this.value || null;
+});
+}
+}
+
+function wireModal() {
+var textModal = document.getElementById('textButtonModal');
+var iconModal = document.getElementById('iconButtonModal');
+var clearBtn = document.getElementById('clearFormButton');
+
+// Text button modal
+var createTextBtn = document.getElementById('createTextButtonBtn');
+if (createTextBtn) {
+createTextBtn.addEventListener('click', function () {
+resetTextModalState();
+if (textModal) textModal.style.display = 'flex';
+var nameInput = document.getElementById('buttonNameInput');
+if (nameInput) nameInput.focus();
+});
+}
+
+var popupCancelBtn = document.getElementById('popupCancelButton');
+if (popupCancelBtn) {
+popupCancelBtn.addEventListener('click', function () {
+if (textModal) textModal.style.display = 'none';
+});
+}
+
+var popupCreateBtn = document.getElementById('popupCreateButton');
+if (popupCreateBtn) {
+popupCreateBtn.addEventListener('click', createPendingTextButton);
+}
+
+// Icon button modal
+var createIconBtn = document.getElementById('createIconButtonBtn');
+if (createIconBtn) {
+createIconBtn.addEventListener('click', function () {
+if (iconModal) iconModal.style.display = 'flex';
+populateIconGrid();
+});
+}
+
+var iconPopupCancelBtn = document.getElementById('iconPopupCancelButton');
+if (iconPopupCancelBtn) {
+iconPopupCancelBtn.addEventListener('click', function () {
+if (iconModal) iconModal.style.display = 'none';
+});
+}
+
+var iconPopupCreateBtn = document.getElementById('iconPopupCreateButton');
+if (iconPopupCreateBtn) {
+iconPopupCreateBtn.addEventListener('click', createPendingIconButton);
+}
+
+// Close modals when clicking outside
+window.addEventListener('click', function (event) {
+if (textModal && event.target === textModal) {
+textModal.style.display = 'none';
+}
+if (iconModal && event.target === iconModal) {
+iconModal.style.display = 'none';
+}
+});
+
+// Clear form button
+if (clearBtn) {
+clearBtn.addEventListener('click', function () {
+clearForm();
+});
+}
+}
+
+function resetTextModalState() {
+document.getElementById('buttonNameInput').value = '';
+document.getElementById('fontSizeInput').value = 14;
+document.getElementById('textColorInput').value = '#ffffff';
+document.getElementById('bgColorInput').value = '#0d6efd';
+document.getElementById('borderColorInput').value = '#000000';
+updateButtonPreview();
+document.getElementById('popupError').style.display = 'none';
+document.getElementById('popupError').textContent = '';
+}
+
+function clearForm() {
+pendingButton = null;
+pendingApi = null;
+document.getElementById('customItemType').value = '';
+document.getElementById('apiDropdown').value = '';
+document.getElementById('textSection').style.display = 'none';
+document.getElementById('iconSection').style.display = 'none';
+document.getElementById('textSelectedSummary').style.display = 'none';
+document.getElementById('iconSelectedSummary').style.display = 'none';
+updateTextSummary();
+updateIconSummary();
+}
+
+function generateUniqueId(prefix) {
+return prefix + '_' + (customToolItems.length + 1) + '_' + Date.now();
+}
+
+function addToolbarButton() {
+var type = document.getElementById('customItemType').value;
+var apiDropdown = document.getElementById('apiDropdown');
+var workingButton = pendingButton;
+if (type === 'icon') {
+if (!workingButton || workingButton.type !== 'icon') {
+workingButton = { type: 'icon', icon: selectedIcon };
+}
+}
+
+var noButton = !workingButton;
+var noApi = !pendingApi;
+
+if (noButton && noApi) {
+primaryToolbarViewer.showNotificationPopup('Please complete the following:\n\n� Create or Select a Button\n� Select an API Action');
+return;
+}
+if (noButton) {
+primaryToolbarViewer.showNotificationPopup('Please create a button before adding.');
+return;
+}
+if (type === 'icon' && (!workingButton || !workingButton.icon)) {
+primaryToolbarViewer.showNotificationPopup('Please select an icon.');
+return;
+}
+if (type === 'text' && (!workingButton || !workingButton.text)) {
+primaryToolbarViewer.showNotificationPopup('Please create a text button.');
+return;
+}
+if (noApi) {
+primaryToolbarViewer.showNotificationPopup('Please select an API Action.');
+return;
+}
+
+var button = workingButton;
+var uniqueId, item;
+
+if (button.type === 'text') {
+uniqueId = generateUniqueId('customButton');
+var styles = button.styles || {};
+item = {
+id: uniqueId,
+type: 'text',
+text: button.text,
+tooltipText: apiDropdown.options[apiDropdown.selectedIndex].text,
+cssClass: uniqueId,
+align: 'right'
+};
+customToolItems.push(item);
+var css = '.' + uniqueId + '{' +
+'background:' + (styles.backgroundColor || '#0d6efd') + ';' +
+'color:' + (styles.fontColor || '#ffffff') + ';' +
+'font-size:' + (styles.fontSize || 14) + 'px;' +
+'border:1px solid ' + (styles.borderColor || '#000000') + ';' +
+'}';
+var styleTag = document.createElement('style');
+styleTag.innerHTML = css;
+document.head.appendChild(styleTag);
+} else {
+uniqueId = generateUniqueId('iconButton');
+var iconClass = button.icon || '';
+var prefixIcon = iconClass.indexOf('e-icons ') === 0 ? iconClass : 'e-icons ' + iconClass;
+item = {
+id: uniqueId,
+prefixIcon: prefixIcon,
+tooltipText: apiDropdown.options[apiDropdown.selectedIndex].text,
+align: 'right'
+};
+customToolItems.push(item);
+}
+
+customButtonMappings[uniqueId] = pendingApi;
+updatePrimaryToolbar();
+pendingButton = null;
+pendingApi = null;
+apiDropdown.value = '';
+updateTextSummary();
+updateIconSummary();
+clearForm();
+primaryToolbarViewer.showNotificationPopup('Custom toolbar button added successfully.');
+}
+
+function createPendingTextButton() {
+var label = document.getElementById('buttonNameInput').value.trim();
+var err = document.getElementById('popupError');
+if (!label) {
+err.textContent = 'Please enter Button Name.';
+err.style.display = 'block';
+return;
+}
+err.style.display = 'none';
+err.textContent = '';
+
+pendingButton = {
+type: 'text',
+text: label,
+styles: {
+fontSize: document.getElementById('fontSizeInput').value || 14,
+fontColor: document.getElementById('textColorInput').value || '#ffffff',
+backgroundColor: document.getElementById('bgColorInput').value || '#0d6efd',
+borderColor: document.getElementById('borderColorInput').value || '#000000'
+}
+};
+updateTextSummary();
+document.getElementById('textButtonModal').style.display = 'none';
+}
+
+function createPendingIconButton() {
+if (!selectedIcon) {
+document.getElementById('iconPopupError').style.display = 'block';
+document.getElementById('iconPopupError').textContent = 'Please select an icon.';
+return;
+}
+document.getElementById('iconPopupError').style.display = 'none';
+pendingButton = { type: 'icon', icon: selectedIcon };
+updateIconSummary();
+document.getElementById('iconButtonModal').style.display = 'none';
+}
+
+function updateTextSummary() {
+var wrap = document.getElementById('textSelectedSummary');
+var btn = document.getElementById('textSelectedPreviewBtn');
+if (pendingButton && pendingButton.type === 'text') {
+var styles = pendingButton.styles || {};
+btn.textContent = pendingButton.text;
+btn.style.fontSize = styles.fontSize + 'px';
+btn.style.color = styles.fontColor || '#ffffff';
+btn.style.backgroundColor = styles.backgroundColor || '#0d6efd';
+btn.style.borderColor = styles.borderColor || '#000000';
+wrap.style.display = '';
+}
+else {
+wrap.style.display = 'none';
+}
+}
+
+function updateIconSummary() {
+var wrap = document.getElementById('iconSelectedSummary');
+var display = document.getElementById('selectedIconDisplay');
+if (pendingButton && pendingButton.type === 'icon') {
+display.className = 'e-icons ' + (pendingButton.icon || 'e-edit');
+document.getElementById('iconSelectedPreviewBtn').title = pendingButton.icon;
+wrap.style.display = '';
+}
+else {
+wrap.style.display = 'none';
+}
+}
+
+function executeMappedApi(args) {
+if (!args || !args.item || !args.item.id) { return; }
+var mapped = customButtonMappings[args.item.id];
+if (mapped && typeof apiMap[mapped] === 'function') {
+try {
+apiMap[mapped]();
+} catch (err) {
+// Silently fail to prevent unmapped items from breaking the viewer
+}
+}
+}
+
+function populateIconGrid() {
+var iconGrid = document.getElementById('iconGrid');
+iconGrid.innerHTML = '';
+for (var i = 0; i < availableIcons.length; i++) {
+var iconClass = availableIcons[i];
+var iconItem = document.createElement('div');
+iconItem.className = 'ptc-icon-grid-item' + (iconClass === selectedIcon ? ' selected' : '');
+iconItem.title = iconClass;
+iconItem.dataset.icon = iconClass;
+iconItem.innerHTML = '<span class="e-icons ' + iconClass + '"></span>';
+iconItem.addEventListener('click', function (e) {
+selectIcon(e.currentTarget.dataset.icon);
+});
+iconGrid.appendChild(iconItem);
+}
+}
+
+function selectIcon(iconClass) {
+selectedIcon = iconClass;
+document.getElementById('iconPreviewGlyph').className = 'e-icons ' + iconClass;
+// Update selected ring
+var items = document.querySelectorAll('.ptc-icon-grid-item');
+for (var i = 0; i < items.length; i++) {
+if (items[i].dataset.icon === iconClass) {
+items[i].classList.add('selected');
+} else {
+items[i].classList.remove('selected');
+}
+}
+}
+
+function updateButtonPreview() {
+var preview = document.getElementById('textPreviewBtn');
+var label = document.getElementById('buttonNameInput').value || 'Button';
+var fontSize = document.getElementById('fontSizeInput').value || 14;
+var fontColor = document.getElementById('textColorInput').value || '#ffffff';
+var bgColor = document.getElementById('bgColorInput').value || '#0d6efd';
+var borderColor = document.getElementById('borderColorInput').value || '#000000';
+
+preview.textContent = label;
+preview.style.fontSize = fontSize + 'px';
+preview.style.color = fontColor;
+preview.style.backgroundColor = bgColor;
+preview.style.borderColor = borderColor;
+
+// Update hex display
+document.querySelectorAll('.ptc-color-hex')[0].textContent = fontColor.toUpperCase();
+document.querySelectorAll('.ptc-color-hex')[1].textContent = bgColor.toUpperCase();
+document.querySelectorAll('.ptc-color-hex')[2].textContent = borderColor.toUpperCase();
+}
+
+function onFileChange(args) {
+var uploadedFiles = args.target.files;
+if (uploadedFiles && uploadedFiles[0]) {
+var uploadedFile = uploadedFiles[0];
+var reader = new FileReader();
+reader.readAsDataURL(uploadedFile);
+reader.onload = function (e) {
+if (primaryToolbarViewer) {
+primaryToolbarViewer.load(e.currentTarget.result, null);
+primaryToolbarViewer.downloadFileName = uploadedFile.name;
+}
+};
+}
+}
+</script>
+@section Title{
+                    <title>ASP.NET MVC PDF Viewer Primary Toolbar Customization - Syncfusion</title> 
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>Example of Primary Toolbar Customization in ASP.NET MVC PDF Viewer Control</h1>
+                }
