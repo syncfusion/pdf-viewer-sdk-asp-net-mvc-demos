@@ -1,0 +1,1253 @@
+@using Syncfusion.EJ2
+@using Syncfusion.EJ2.DropDowns
+@using Syncfusion.EJ2.Navigations
+@{
+    ViewData["Title"] = "FormDesigner";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+    var fdFieldTypeItems = new[]
+    {
+        new { text = "Textbox", value = "Textbox" }, new { text = "Password", value = "Password" },
+        new { text = "CheckBox", value = "CheckBox" }, new { text = "RadioButton", value = "RadioButton" },
+        new { text = "DropDown", value = "DropDown" }, new { text = "ListBox", value = "ListBox" },
+        new { text = "SignatureField", value = "SignatureField" }, new { text = "InitialField", value = "InitialField" },
+        new { text = "Barcode", value = "Barcode" }, new { text = "ButtonField", value = "ButtonField" },
+        new { text = "Date Picker", value = "DateField" }, new { text = "Time Picker", value = "TimeField" }
+    };
+    string[] fdSymbologies = { "PDF417", "QRCode", "DataMatrix" };
+    string[] fdValueFormats = { "TabDelimited", "Xml", "CustomValue" };
+    string[] fdTriggers = { "mouseUp", "mouseDown", "mouseEnter", "mouseLeave", "gotFocus", "lostFocus" };
+    string[] fdActions = { "None", "GoTo" };
+    string[] fdFonts = { "Helvetica", "Courier", "Times New Roman", "Symbol", "ZapfDingbats" };
+    string[] fdAligns = { "Left", "Center", "Right" };
+    string[] fdDateFormats = { "m/d/yy", "m/d", "m/d/yyyy", "mm/dd/yy", "mm/dd/yyyy", "mm/yy", "mm/yyyy",
+        "d-mmm", "d-mmm-yy", "d-mmm-yyyy", "dd-mmm-yy", "dd-mmm-yyyy", "yy-mm-dd",
+        "yyyy-mm-dd", "mmm-yy", "mmm-yyy", "mmm-yyyy", "mmm d, yyyy", "mmmm d, yyyy",
+        "m/d/yy h:MM tt", "m/d/yyyy h:MM tt", "m/d/yy HH:MM", "m/d/yyyy HH:MM" };
+    string[] fdTimeFormats = { "HH:MM", "h:MM tt", "HH:MM:ss", "h:MM:ss tt" };
+    string[] fdEmpty = new string[0];
+}
+
+@section ControlsSection{
+    <div class="control-section">
+        <div class="fd-content-wrapper">
+            <div class="fd-viewer-section">
+                @Html.EJS().PdfViewer("pdfviewer").DocumentPath("https://cdn.syncfusion.com/content/pdf/form-designer-v1.pdf").ResourceUrl("https://cdn.syncfusion.com/ej2/35.2.17/dist/ej2-pdfviewer-lib").DocumentLoad("documentLoaded").ValidateFormFields("validateFormFields").EnableFormFieldsValidation(true).ShowNotificationDialog(false).IsFormDesignerToolbarVisible(true).FormFieldSelect("onFormFieldSelected").FormFieldUnselect("onFormFieldUnSelected").FormFieldMove("onFormFieldPropertyChanged").FormFieldResize("onFormFieldPropertyChanged").Height("100%").Render()
+            </div>
+            <div class="fd-property-section" id="pv-property-section">
+                <div class="fd-property-header" id="pv-property-header">
+                    <span class="fd-property-title">Properties</span>
+                    @Html.EJS().Button("resetButton").CssClass("e-flat e-icon-btn").IconCss("e-icons e-refresh").HtmlAttributes(new Dictionary<string, object> { { "onclick", "fdHandleReset()" } }).Render()
+                </div>
+                <div class="fd-panel">
+                    <div class="fd-field">
+                        <label class="fd-label" for="fieldType">Field Type</label>
+                        @Html.EJS().DropDownList("fieldType").DataSource(fdFieldTypeItems).Fields(new Syncfusion.EJ2.DropDowns.DropDownListFieldSettings { Text = "text", Value = "value" }).Value("Textbox").Width("100%").Render()
+                    </div>
+                    <div class="fd-field">
+                        <label class="fd-label" for="fieldName">Field Name</label>
+                        @Html.EJS().TextBox("fieldName").Value("Textbox1").Width("100%").Render()
+                    </div>
+                    <div class="fd-field">
+                        <label class="fd-label" for="pageNumber">Page Number</label>
+                        @Html.EJS().NumericTextBox("pageNumber").Min(1).Max(1).Value(1).Format("n0").Decimals(0).Width("100%").Render()
+                    </div>
+                    <div class="fd-accordion">
+                        @Html.EJS().Accordion("fdAccordion").ExpandMode(Syncfusion.EJ2.Navigations.ExpandMode.Multiple).Items(items =>
+                            {
+                                items.Header("Position &amp; Size (px)").Content("<div class='fd-slot'></div>").Expanded(true).Add();
+                                items.Header("Behavior").Content("<div class='fd-slot'></div>").Expanded(true).Add();
+                                items.Header("Content &amp; Appearance").Content("<div class='fd-slot'></div>").Expanded(true).Add();
+                                items.Header("Barcode Settings").Content("<div class='fd-slot'></div>").Expanded(true).Add();
+                                items.Header("Button Action").Content("<div class='fd-slot'></div>").Expanded(true).Add();
+                            }).Render()
+                    </div>
+                    <div id="fdStaging" class="fd-staging">
+                        <div class="fd-section" id="fdPositionSection">
+                            <div class="fd-grid-2">
+                                <div class="fd-field"><label class="fd-label" for="xPosition">X Position</label>@Html.EJS().NumericTextBox("xPosition").Min(0).Max(5000).Value(100).Format("n0").Decimals(0).Width("100%").Render()</div>
+                                <div class="fd-field"><label class="fd-label" for="yPosition">Y Position</label>@Html.EJS().NumericTextBox("yPosition").Min(0).Max(5000).Value(100).Format("n0").Decimals(0).Width("100%").Render()</div>
+                            </div>
+                            <div class="fd-grid-2">
+                                <div class="fd-field"><label class="fd-label" for="width">Width</label>@Html.EJS().NumericTextBox("width").Min(0).Max(5000).Value(150).Format("n0").Decimals(0).Width("100%").Render()</div>
+                                <div class="fd-field"><label class="fd-label" for="height">Height</label>@Html.EJS().NumericTextBox("height").Min(0).Max(5000).Value(24).Format("n0").Decimals(0).Width("100%").Render()</div>
+                            </div>
+                        </div>
+                        <div class="fd-section" id="fdBehaviorSection">
+                            <div class="fd-switch-row"><span class="fd-switch-label">Required</span>@Html.EJS().Switch("isRequired").Render()</div>
+                            <div class="fd-switch-row"><span class="fd-switch-label">Read Only</span>@Html.EJS().Switch("isReadOnly").Render()</div>
+                            <div class="fd-switch-row" id="rowChecked"><span class="fd-switch-label">Checked</span>@Html.EJS().Switch("isChecked").Render()</div>
+                            <div class="fd-switch-row" id="rowSelected"><span class="fd-switch-label">Selected</span>@Html.EJS().Switch("isRadioSelected").Render()</div>
+                        </div>
+                        <div class="fd-section" id="fdContentSection">
+                            <div class="fd-field" id="rowValue"><label class="fd-label" for="defaultValue" id="defaultValueLabel">Value</label>@Html.EJS().TextBox("defaultValue").Width("100%").Render()</div>
+                            <div class="fd-field" id="rowOptions"><label class="fd-label" for="fieldOptions">Options (comma separated)</label>@Html.EJS().TextBox("fieldOptions").Value("Option 1, Option 2").Width("100%").Render()</div>
+                            <div class="fd-field" id="rowDateFormat"><label class="fd-label" for="dateFormat">Date Format</label>@Html.EJS().DropDownList("dateFormat").DataSource(fdDateFormats).Value("m/d/yy").PopupHeight("200px").Width("100%").Render()</div>
+                            <div class="fd-field" id="rowTimeFormat"><label class="fd-label" for="timeFormat">Time Format</label>@Html.EJS().DropDownList("timeFormat").DataSource(fdTimeFormats).Value("HH:MM").Width("100%").Render()</div>
+                            <div id="rowFont">
+                                <div class="fd-field"><label class="fd-label" for="fontFamily">Family</label>@Html.EJS().DropDownList("fontFamily").DataSource(fdFonts).Value("Helvetica").Width("100%").Render()</div>
+                                <div class="fd-grid-2">
+                                    <div class="fd-field"><label class="fd-label" for="fontSize">Size</label>@Html.EJS().NumericTextBox("fontSize").Min(8).Max(72).Value(12).Format("n0").Decimals(0).Width("100%").Render()</div>
+                                    <div class="fd-field"><label class="fd-label" for="fontColor">Color</label>@Html.EJS().ColorPicker("fontColor").Value("#000000").Render()</div>
+                                </div>
+                                <div class="fd-field"><label class="fd-label" for="textAlignment">Alignment</label>@Html.EJS().DropDownList("textAlignment").DataSource(fdAligns).Value("Left").Width("100%").Render()</div>
+                            </div>
+                            <div id="rowAppearance">
+                                <div class="fd-grid-2">
+                                    <div class="fd-field"><label class="fd-label" for="bgColor">Background</label>@Html.EJS().ColorPicker("bgColor").Value("#daeaf7ff").Render()</div>
+                                    <div class="fd-field"><label class="fd-label" for="borderColor">Border Color</label>@Html.EJS().ColorPicker("borderColor").Value("#000000").Render()</div>
+                                </div>
+                                <div class="fd-field"><label class="fd-label" for="borderWidth">Border Width</label>@Html.EJS().NumericTextBox("borderWidth").Min(0).Max(12).Value(1).Format("n0").Decimals(0).Width("100%").Render()</div>
+                            </div>
+                            <div class="fd-field"><label class="fd-label" for="tooltip">Tooltip</label>@Html.EJS().TextBox("tooltip").Width("100%").Render()</div>
+                        </div>
+                        <div class="fd-section" id="fdBarcodeSection">
+                            <div class="fd-field"><label class="fd-label" for="barcodeSymbology">Barcode Type</label>@Html.EJS().DropDownList("barcodeSymbology").DataSource(fdSymbologies).Value("PDF417").Width("100%").Render()</div>
+                            <div class="fd-field"><label class="fd-label" for="barcodeValueFormat">Value Format</label>@Html.EJS().DropDownList("barcodeValueFormat").DataSource(fdValueFormats).Value("TabDelimited").Width("100%").Render()</div>
+                            <div class="fd-field"><label class="fd-label" for="barcodeFields">Select Fields for Calculation</label>@Html.EJS().MultiSelect("barcodeFields").DataSource(fdEmpty).Placeholder("Select fields").Width("100%").Render()</div>
+                            <div class="fd-field" id="rowCustomValue"><label class="fd-label" for="barcodeCustomValue">Custom Value</label>@Html.EJS().TextBox("barcodeCustomValue").Width("100%").Render()</div>
+                            <div class="fd-switch-row"><span class="fd-switch-label">Include Field Name</span>@Html.EJS().Switch("includeFieldNames").Render()</div>
+                            <div class="fd-field"><label class="fd-label" for="barcodeCaption">Caption</label>@Html.EJS().TextBox("barcodeCaption").Width("100%").Render()</div>
+                        </div>
+                        <div class="fd-section" id="fdButtonSection">
+                            <div class="fd-field"><label class="fd-label" for="buttonCaption">Button Caption</label>@Html.EJS().TextBox("buttonCaption").Value("Submit").Width("100%").Render()</div>
+                            <div class="fd-field"><label class="fd-label" for="buttonActionTrigger">Action Trigger</label>@Html.EJS().DropDownList("buttonActionTrigger").DataSource(fdTriggers).Value("mouseUp").Width("100%").Render()</div>
+                            <div class="fd-field"><label class="fd-label" for="buttonAction">Action</label>@Html.EJS().DropDownList("buttonAction").DataSource(fdActions).Value("None").Width("100%").Render()</div>
+                            <div id="rowGoTo">
+                                <div class="fd-field"><label class="fd-label" for="destinationPage">Destination Page</label>@Html.EJS().NumericTextBox("destinationPage").Min(1).Max(1).Value(1).Format("n0").Decimals(0).Width("100%").Render()</div>
+                                <div class="fd-grid-2">
+                                    <div class="fd-field"><label class="fd-label" for="actionX">X</label>@Html.EJS().NumericTextBox("actionX").Min(0).Max(5000).Value(100).Format("n0").Decimals(0).Width("100%").Render()</div>
+                                    <div class="fd-field"><label class="fd-label" for="actionY">Y</label>@Html.EJS().NumericTextBox("actionY").Min(0).Max(5000).Value(100).Format("n0").Decimals(0).Width("100%").Render()</div>
+                                </div>
+                                <div class="fd-field"><label class="fd-label" for="zoomValue">Zoom Level</label>@Html.EJS().NumericTextBox("zoomValue").Min(0).Value(1).Format("n2").Width("100%").Render()</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="fd-property-footer" id="pv-property-footer">
+                    @Html.EJS().Button("addFieldButton").Content("Add Field").IsPrimary(true).HtmlAttributes(new Dictionary<string, object> { { "onclick", "fdHandleAddField()" } }).Render()
+                    @Html.EJS().Button("updateFieldButton").Content("Update Field").Disabled(true).HtmlAttributes(new Dictionary<string, object> { { "onclick", "fdHandleUpdateField()" } }).Render()
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Meta{
+                    <meta name="description" content="This example demonstrates the Form Designer feature in ASP.NET MVC PDF Viewer control.Learn how it works and how to integrate it into your application."/>
+                }
+
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample demonstrates the creation and customization of the supported Form fields in the PDF Viewer such as Textbox, Password, Checkbox, Radio Button, Drop Down, List box, Signature, Initial, Barcode, Button, Date Picker, and Time Picker. Form fields can be created programmatically or interactively through the Form Designer mode, with full control over appearance and behavior through the property panel.</p>
+    </div>
+}
+
+@section Description{
+    <div id="description">
+        <p>This sample demonstrates creating and customizing supported form fields in the PDF Viewer form designer mode. Fields can be added programmatically or interactively, and all properties can be customized through the intuitive property panel.</p>
+        <p><strong>Key Features</strong></p>
+        <ul>
+            <li>Create form fields programmatically using <code>addFormField</code></li>
+            <li>Update existing fields using <code>updateFormField</code></li>
+            <li>Delete form fields using <code>deleteFormField</code></li>
+            <li>Support for Textbox, Password, Checkbox, Radio Button, Dropdown, List Box, Signature, Initial, Barcode, Button, Date Picker, and Time Picker fields</li>
+            <li>Interactive form field creation through the Form Designer toolbar</li>
+            <li>Customize appearance: background color, border color, border width</li>
+            <li>Customize font: family, size, color, alignment</li>
+            <li>Set field behavior: required, read-only, tooltip, default value</li>
+            <li>Real-time property updates on field selection</li>
+        </ul>
+
+        <p><strong>Documentation Links</strong></p>
+        <ul>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/forms/overview-create-forms">Form Designer Overview</a></li>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/forms/manage-form-fields/create-form-fields">Create Form Fields</a></li>
+            <li><a target="_blank" href="https://help.syncfusion.com/document-processing/pdf/pdf-viewer/asp-net-mvc/forms/manage-form-fields/customize-form-fields">Customize Form Fields</a></li>
+        </ul>
+    
+        <p><strong>More Resources</strong></p>
+            <ul>
+                <li><a target="_blank" href="https://help.syncfusion.com/cr/aspnetmvc-js2/Syncfusion.EJ2.PdfViewer.html">ASP.NET MVC PDF Viewer API Reference</a></li>
+                <li><a target="_blank" href="https://www.syncfusion.com/pdf-viewer-sdk/asp-net-mvc-pdf-viewer">ASP.NET MVC PDF Viewer Overview</a></li>
+            </ul>
+    </div>
+}
+
+<style>
+    .fd-content-wrapper {
+        display: flex;
+        height: 641px;
+    }
+
+    .fd-viewer-section {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .fd-property-section {
+        flex: 0 0 380px;
+        width: 380px;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid var(--color-sf-border, #e0e0e0);
+        background-color: var(--color-sf-content-bg-color-alt1, #fafafa);
+        color: var(--color-sf-content-text-color, #374151);
+    }
+
+    .fd-property-header {
+        padding: 8px 16px;
+        border: 1px solid var(--color-sf-border, #e0e0e0);
+        border-left: unset;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .fd-property-title {
+        font-weight: 600;
+    }
+
+    .fd-property-footer {
+        display: flex;
+        gap: 8px;
+        padding: 12px 16px;
+        border-top: 1px solid var(--color-sf-border, #e0e0e0);
+        background-color: var(--color-sf-content-bg-color-alt1, #fafafa);
+    }
+
+    .fd-property-footer .e-btn {
+        flex: 1;
+    }
+
+    /* Mobile Responsive: Stack vertically on tablet/mobile */
+    @@media (max-width: 991px) {
+        .fd-content-wrapper {
+            flex-direction: column;
+            height: auto;
+        }
+
+        .fd-viewer-section {
+            height: 641px;
+        }
+
+        .fd-property-section {
+            flex: 1 1 auto;
+            width: 100%;
+            border-left: none;
+            border-top: 1px solid var(--color-sf-border, #e0e0e0);
+        }
+    }
+
+    /* Small mobile: single column form fields */
+    @@media (max-width: 600px) {
+        .fd-panel {
+            padding: 12px;
+        }
+
+        .fd-grid-2 {
+            grid-template-columns: 1fr;
+            column-gap: 0;
+            row-gap: 12px;
+        }
+    }
+
+    .fd-panel {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 16px 16px 20px;
+        font-size: 13px;
+        border-right: 1px solid var(--color-sf-border, #e0e0e0);
+    }
+
+    .fd-panel *,
+    .fd-panel *::before,
+    .fd-panel *::after {
+        box-sizing: border-box;
+    }
+
+    .fd-field {
+        margin-bottom: 12px;
+        min-width: 0;
+    }
+
+    .fd-label {
+        display: block;
+        margin: 0 0 6px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--color-sf-content-text-color, #374151);
+    }
+
+    .fd-grid-2 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 12px;
+    }
+
+    .fd-accordion .e-accordion {
+        border: none;
+        background: transparent;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .fd-accordion .e-acrdn-item {
+        border: none;
+        border-bottom: 1px solid var(--color-sf-border, #e5e7eb);
+        background: transparent;
+    }
+
+    .fd-accordion .e-acrdn-header {
+        padding: 16px 0;
+        background: transparent;
+    }
+
+    .fd-accordion .e-acrdn-header .e-acrdn-header-content {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-sf-content-text-color, #111827);
+    }
+
+    .fd-accordion .e-acrdn-content {
+        padding: 0 0 16px;
+        background: transparent;
+        border: none;
+        overflow: visible;
+    }
+
+    .fd-staging {
+        display: none;
+    }
+
+    .fd-section {
+        min-width: 0;
+    }
+
+    .fd-switch-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 36px;
+        margin-bottom: 4px;
+    }
+
+    .fd-switch-label {
+        font-size: 13px;
+        color: var(--color-sf-content-text-color, #374151);
+    }
+
+    .fd-field .e-input-group,
+    .fd-field .e-control-wrapper,
+    .fd-field .e-numeric,
+    .fd-field .e-multi-select-wrapper {
+        max-width: 100%;
+    }
+
+    /* ============================================
+       DARK THEME SUPPORT - Syncfusion Theme Classes Only
+       ============================================ */
+
+    /* Bootstrap 5.3 Dark */
+    body.bootstrap5\.3-dark .fd-property-section,
+    .bootstrap5\.3-dark .fd-property-section {
+        --color-sf-border: #495057;
+        --color-sf-content-bg-color-alt1: #212529;
+        --color-sf-content-text-color: #dee2e6;
+    }
+
+    /* Fluent 2 Dark */
+    body.fluent2-dark .fd-property-section,
+    .fluent2-dark .fd-property-section {
+        --color-sf-border: #525252;
+        --color-sf-content-bg-color-alt1: #1f1f1f;
+        --color-sf-content-text-color: #ffffff;
+    }
+
+    /* Material 3 Dark */
+    body.material3-dark .fd-property-section,
+    .material3-dark .fd-property-section {
+        --color-sf-border: #49454f;
+        --color-sf-content-bg-color-alt1: #141218;
+        --color-sf-content-text-color: #e6e0e9;
+    }
+
+    /* Tailwind 3 Dark */
+    body.tailwind3-dark .fd-property-section,
+    .tailwind3-dark .fd-property-section {
+        --color-sf-border: #374151;
+        --color-sf-content-bg-color-alt1: #111827;
+        --color-sf-content-text-color: #e5e7eb;
+    }
+
+    /* High Contrast */
+    body.highcontrast .fd-property-section,
+    body.fluent2-highcontrast .fd-property-section,
+    .highcontrast .fd-property-section,
+    .fluent2-highcontrast .fd-property-section {
+        --color-sf-border: #fff;
+        --color-sf-content-bg-color-alt1: #000;
+        --color-sf-content-text-color: #fff;
+    }
+
+    /* Syncfusion input overrides for dark mode */
+    .fd-property-section .e-input-group .e-input,
+    .fd-property-section .e-dropdownlist .e-input-group .e-input,
+    .fd-property-section .e-numerictextbox .e-input-group .e-input,
+    .fd-property-section .e-multiselect .e-input-group .e-input {
+        background: var(--color-sf-content-bg-color-alt1, #fafafa);
+        color: var(--color-sf-content-text-color, #374151);
+        border-color: var(--color-sf-border, #e0e0e0);
+    }
+
+    .fd-property-section .e-dropdownlist .e-ddl-icon,
+    .fd-property-section .e-numerictextbox .e-spin-icon {
+        color: var(--color-sf-content-text-color, #374151);
+    }
+
+    .fd-property-section .e-switch .e-switch-inner {
+        background-color: var(--color-sf-border, #e0e0e0);
+    }
+
+    .fd-property-section .e-switch.e-active .e-switch-inner {
+        background-color: #4f46e5;
+    }
+
+    .fd-property-section .e-colorpicker .e-input-group {
+        background: var(--color-sf-content-bg-color-alt1, #fafafa);
+        border-color: var(--color-sf-border, #e0e0e0);
+    }
+</style>
+
+<script type="text/javascript">
+    var fdFieldTypes = ["Textbox", "Password", "CheckBox", "RadioButton", "DropDown", "ListBox",
+        "SignatureField", "InitialField", "Barcode", "ButtonField", "DateField", "TimeField"];
+    var fdFieldTypeLabels = { DateField: "Date Picker", TimeField: "Time Picker" };
+    var fdBarcodeSymbologies = ["PDF417", "QRCode", "DataMatrix"];
+    var fdBarcodeValueFormats = ["TabDelimited", "Xml", "CustomValue"];
+    var fdButtonActionTriggers = ["mouseUp", "mouseDown", "mouseEnter", "mouseLeave", "gotFocus", "lostFocus"];
+    var fdButtonActions = ["None", "GoTo"];
+    var fdFontFamilies = ["Helvetica", "Courier", "Times New Roman", "Symbol", "ZapfDingbats"];
+    var fdTextAlignments = ["Left", "Center", "Right"];
+    var fdDateFormats = ["m/d/yy", "m/d", "m/d/yyyy", "mm/dd/yy", "mm/dd/yyyy", "mm/yy", "mm/yyyy",
+        "d-mmm", "d-mmm-yy", "d-mmm-yyyy", "dd-mmm-yy", "dd-mmm-yyyy", "yy-mm-dd",
+        "yyyy-mm-dd", "mmm-yy", "mmm-yyy", "mmm-yyyy", "mmm d, yyyy", "mmmm d, yyyy",
+        "m/d/yy h:MM tt", "m/d/yyyy h:MM tt", "m/d/yy HH:MM", "m/d/yyyy HH:MM"];
+    var fdTimeFormats = ["HH:MM", "h:MM tt", "HH:MM:ss", "h:MM:ss tt"];
+
+    var fdSel = fdDefaultFieldProperties();
+    var fdOriginal = fdDefaultFieldProperties();
+    var fdSuspend = false;
+    var fdUserTypeChange = false;
+    var fdSyncingPanel = false;  
+    var fdFieldTypeDefaults = {
+        Textbox: { width: 150, height: 24, defaultValue: "", fontFamily: "Helvetica", fontSize: 12, fontColor: "#000000", textAlign: "Left", backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", x: 100, y: 100 },
+        Password: { width: 150, height: 24, defaultValue: "", fontFamily: "Helvetica", fontSize: 12, fontColor: "#000000", textAlign: "Left", backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", x: 100, y: 100 },
+        CheckBox: { width: 20, height: 20, isChecked: false, isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", x: 100, y: 100 },
+        RadioButton: { width: 20, height: 20, isSelected: false, isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", x: 100, y: 100 },
+        DropDown: { width: 200, height: 24, optionsText: "Option 1, Option 2", defaultValue: "", fontFamily: "Helvetica", fontSize: 12, fontColor: "#000000", textAlign: "Left", backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", x: 100, y: 100 },
+        ListBox: { width: 200, height: 66, optionsText: "Option 1, Option 2", defaultValue: "", fontFamily: "Helvetica", fontSize: 12, fontColor: "#000000", textAlign: "Left", backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", x: 100, y: 100 },
+        SignatureField: { width: 200, height: 63, backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", x: 100, y: 100 },
+        InitialField: { width: 200, height: 63, backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", x: 100, y: 100 },
+        Barcode: { width: 200, height: 80, symbology: "PDF417", valueFormat: "TabDelimited", barcodeFields: "", customValue: "", includeFieldNames: false, caption: "", backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", x: 100, y: 100 },
+        ButtonField: { width: 120, height: 32, buttonCaption: "Submit", buttonAction: "None", buttonActionTrigger: "mouseUp", destinationPage: 1, actionX: 100, actionY: 100, zoomValue: 1, buttonUri: "", backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", fontFamily: "Helvetica", fontSize: 12, fontColor: "#000000", textAlign: "Center", isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", x: 100, y: 100 },
+        DateField: { width: 200, height: 24, dateFormat: "m/d/yy", defaultValue: "", fontFamily: "Helvetica", fontSize: 12, fontColor: "#000000", textAlign: "Left", backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", x: 100, y: 100 },
+        TimeField: { width: 200, height: 24, timeFormat: "HH:MM", defaultValue: "", fontFamily: "Helvetica", fontSize: 12, fontColor: "#000000", textAlign: "Left", backgroundColor: "#daeaf7ff", borderColor: "#000000", borderWidth: 1, borderStyle: "Solid", isRequired: false, isReadOnly: false, visibility: "Visible", tooltip: "", x: 100, y: 100 }
+    };
+
+    // Helper to check if name is auto-generated for a SPECIFIC field type
+    function fdIsGeneratedFieldNameForType(name, fieldType) {
+        var prefix = fieldType;
+        var regex = new RegExp("^" + prefix + "\\d+$");
+        return regex.test(name || "");
+    }
+    function fdDefaultFieldProperties() {
+        return {
+            fieldType: "Textbox", fieldName: "Textbox1", fieldSelected: false, fieldId: "", pageNumber: 1,
+            x: 100, y: 100, width: 150, height: 24, isRequired: false, isReadOnly: false, visibility: "Visible",
+            tooltip: "", defaultValue: "", backgroundColor: "#daeaf7ff", borderColor: "#000000",
+            fontFamily: "Helvetica", fontSize: 12, fontColor: "#000000", textAlign: "Left",
+            isChecked: false, isSelected: false, borderWidth: 1, borderStyle: "Solid",
+            symbology: "PDF417", valueFormat: "TabDelimited", barcodeFields: "", customValue: "",
+            includeFieldNames: false, caption: "", optionsText: "Option 1, Option 2",
+            buttonCaption: "Submit", buttonAction: "None", buttonActionTrigger: "mouseUp",
+            destinationPage: 1, actionX: 100, actionY: 100, zoomValue: 1, buttonUri: "",
+            dateFormat: "m/d/yy", timeFormat: "HH:MM"
+        };
+    }
+
+    function fdViewer() {
+        return document.getElementById('pdfviewer').ej2_instances[0];
+    }
+
+    function fdItems(list, labels) {
+        return list.map(function (v) { return { text: (labels && labels[v]) || v, value: v }; });
+    }
+
+    function fdSplitList(value) {
+        if (!value) { return []; }
+        return value.split(",").map(function (i) { return i.trim(); }).filter(function (i) { return i !== ""; });
+    }
+
+    function fdPanelFlags(fieldType) {
+        var f = {};
+        f.isCheckBox = fieldType === "CheckBox";
+        f.isRadio = fieldType === "RadioButton";
+        f.isSignature = fieldType === "SignatureField" || fieldType === "InitialField";
+        f.isBarcode = fieldType === "Barcode";
+        f.isButton = fieldType === "ButtonField";
+        f.isList = fieldType === "DropDown" || fieldType === "ListBox";
+        f.isDate = fieldType === "DateField";
+        f.isTime = fieldType === "TimeField";
+        f.hasValue = !f.isSignature && !f.isBarcode && !f.isList && !f.isButton && !f.isCheckBox && !f.isRadio;
+        f.hasFont = !f.isCheckBox && !f.isRadio && !f.isBarcode && !f.isSignature;
+        f.hasAppearance = !f.isBarcode && !f.isSignature;
+        f.hasBehavior = !f.isBarcode;
+        f.hasContent = f.hasValue || f.isList || f.hasAppearance || f.hasFont || f.isDate || f.isTime;
+        return f;
+    }
+
+    function fdShow(id, visible) {
+        var el = document.getElementById(id);
+        if (el) { el.style.display = visible ? '' : 'none'; }
+    }
+
+    function fdAcc() {
+        return document.getElementById('fdAccordion').ej2_instances[0];
+    }
+
+    function fdC(id) {
+        var el = document.getElementById(id);
+        return el && el.ej2_instances && el.ej2_instances[0];
+    }
+
+    function fdOn(id, handler) {
+        var ctl = fdC(id);
+        if (ctl) { ctl.addEventListener('change', function (args) { if (!fdSuspend) { handler(args); } }); }
+    }
+
+    function fdBindText(id, field) {
+        fdOn(id, function (args) { fdSel[field] = args.value == null ? '' : args.value; fdRefreshButtons(); });
+    }
+
+    function fdBindNumber(id, field, integer) {
+        fdOn(id, function (args) {
+            var v = args.value || 0;
+            fdSel[field] = integer ? Math.round(v) : v;
+            fdRefreshButtons();
+        });
+    }
+
+    function fdBindDrop(id, field, afterChange) {
+        fdOn(id, function (args) {
+            fdSel[field] = args.value;
+            if (afterChange) { afterChange(args.value); }
+            fdRefreshButtons();
+        });
+    }
+
+    function fdBindSwitch(id, field) {
+        fdOn(id, function (args) { fdSel[field] = args.checked; });
+    }
+
+    function fdBindColor(id, field) {
+        fdOn(id, function (args) { fdSel[field] = args.currentValue.hex; });
+    }
+
+    // The color picker only accepts hex values.
+    function fdToHex(color, fallback) {
+        if (!color) { return fallback; }
+        if (color.charAt(0) === '#') { return color; }
+        var m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(color);
+        if (!m) { return fallback; }
+        return '#' + [m[1], m[2], m[3]].map(function (n) { return ('0' + parseInt(n, 10).toString(16)).slice(-2); }).join('');
+    }
+
+    function fdFieldNameOptions() {
+        var viewer = fdViewer();
+        var collections = (viewer && viewer.formFieldCollections) || [];
+        return collections
+            .filter(function (f) { return f.type !== "Barcode" && f.name && f.name !== fdSel.fieldName; })
+            .map(function (f) { return f.name; });
+    }
+
+    // Pushes fdSel into every control without raising change handlers.
+    function fdSyncPanel() {
+        fdSyncingPanel = true;  // Set BEFORE any control updates
+        fdSuspend = true;
+        var set = function (id, value) { try { var c = fdC(id); if (c) { c.value = value; } } catch (e) { } };
+        var check = function (id, value) { try { var c = fdC(id); if (c) { c.checked = !!value; } } catch (e) { } };
+        set('fieldType', fdSel.fieldType);
+        set('fieldName', fdSel.fieldName);
+        set('pageNumber', fdSel.pageNumber);
+        set('xPosition', fdSel.x); set('yPosition', fdSel.y);
+        set('width', fdSel.width); set('height', fdSel.height);
+        set('defaultValue', fdSel.defaultValue == null ? '' : fdSel.defaultValue);
+        set('fieldOptions', fdSel.optionsText);
+        set('dateFormat', fdSel.dateFormat); set('timeFormat', fdSel.timeFormat);
+        set('fontFamily', fdSel.fontFamily); set('fontSize', fdSel.fontSize);
+        set('textAlignment', fdSel.textAlign);
+        set('borderWidth', fdSel.borderWidth);
+        set('tooltip', fdSel.tooltip == null ? '' : fdSel.tooltip);
+        set('barcodeSymbology', fdSel.symbology);
+        set('barcodeValueFormat', fdSel.valueFormat);
+        set('barcodeCustomValue', fdSel.customValue);
+        set('barcodeCaption', fdSel.caption);
+        set('buttonCaption', fdSel.buttonCaption);
+        set('buttonActionTrigger', fdSel.buttonActionTrigger);
+        set('buttonAction', fdSel.buttonAction);
+        set('destinationPage', fdSel.destinationPage);
+        set('actionX', fdSel.actionX); set('actionY', fdSel.actionY);
+        set('zoomValue', fdSel.zoomValue);
+        check('isRequired', fdSel.isRequired); check('isReadOnly', fdSel.isReadOnly);
+        check('isChecked', fdSel.isChecked); check('isRadioSelected', fdSel.isSelected);
+        check('includeFieldNames', fdSel.includeFieldNames);
+        try {
+            var barcodeFields = fdC('barcodeFields');
+            if (barcodeFields) {
+                barcodeFields.dataSource = fdFieldNameOptions();
+                barcodeFields.value = fdSplitList(fdSel.barcodeFields);
+            }
+        } catch (e) { }
+        set('fontColor', fdToHex(fdSel.fontColor, '#000000'));
+        set('bgColor', fdToHex(fdSel.backgroundColor, '#ffffff'));
+        set('borderColor', fdToHex(fdSel.borderColor, '#000000'));
+        fdSuspend = false;
+        // Clear sync flag after event loop (handles async change events)
+        setTimeout(function () { fdSyncingPanel = false; }, 0);
+        fdApplyVisibility();
+        fdRefreshButtons();
+    }
+
+    function fdApplyVisibility() {
+        var flags = fdPanelFlags(fdSel.fieldType);
+        var shown = [true, flags.hasBehavior, flags.hasContent, flags.isBarcode, flags.isButton];
+        var accItems = document.querySelectorAll('#fdAccordion .e-acrdn-item');
+        for (var i = 0; i < accItems.length; i++) { accItems[i].style.display = shown[i] ? '' : 'none'; }
+        fdShow('rowChecked', flags.isCheckBox);
+        fdShow('rowSelected', flags.isRadio);
+        fdShow('rowValue', flags.hasValue);
+        var label = document.getElementById('defaultValueLabel');
+        if (label) { label.textContent = flags.isTime ? 'Time Value' : flags.isDate ? 'Date Value' : 'Value'; }
+        fdShow('rowOptions', flags.isList);
+        fdShow('rowDateFormat', flags.isDate);
+        fdShow('rowTimeFormat', flags.isTime);
+        fdShow('rowFont', flags.hasFont);
+        fdShow('rowAppearance', flags.hasAppearance);
+        fdShow('rowCustomValue', fdSel.valueFormat === "CustomValue");
+        fdShow('rowGoTo', fdSel.buttonAction === "GoTo");
+    }
+
+    function fdExpandAll() {
+        for (var i = 0; i < 5; i++) { fdAcc().expandItem(true, i); }
+    }
+
+    function fdPageCount() {
+        var viewer = fdViewer();
+        return (viewer && viewer.pageCount) || 1;
+    }
+
+    function fdSyncPageNumberLimit() {
+        var pageNumber = fdC('pageNumber');
+        var destination = fdC('destinationPage');
+        if (!pageNumber || !destination) { return; }
+        var count = fdPageCount();
+        pageNumber.max = count;
+        destination.max = count;
+        if (fdSel.pageNumber > count) {
+            fdSel.pageNumber = count;
+            fdSuspend = true; pageNumber.value = count; fdSuspend = false;
+        }
+    }
+
+    function fdIsAddFieldValid() {
+        return !!fdSel.fieldType && !!(fdSel.fieldName && fdSel.fieldName.trim()) &&
+            fdSel.pageNumber > 0 && fdSel.width > 0 && fdSel.height > 0;
+    }
+
+    function fdRefreshButtons() {
+        var add = fdC('addFieldButton');
+        var update = fdC('updateFieldButton');
+        if (add) { add.disabled = !fdIsAddFieldValid(); }
+        if (update) { update.disabled = !fdSel.fieldSelected; }
+    }
+
+    function fdNormalizeFieldType(field) {
+        var type = field.formFieldAnnotationType || field.type || "Textbox";
+        var script = (field.actions && field.actions.format && field.actions.format.script) || "";
+        var isDate = field.isDateField === true || script.indexOf("AFDate_FormatEx") === 0 || script.indexOf("AFTime_FormatEx") === 0;
+        if ((type === "Textbox" || type === "TextboxField") && isDate) {
+            return script.indexOf("AFTime_FormatEx") === 0 ? "TimeField" : "DateField";
+        }
+        if (type === "Button") { return "ButtonField"; }
+        if (type === "Checkbox") { return "CheckBox"; }
+        if (type === "Dropdown" || type === "DropDownList" || type === "DropdownList") { return "DropDown"; }
+        if (type === "BarcodeField") { return "Barcode"; }
+        if (type === "Signature" || type === "SignatureField" || type === "HandWrittenSignature") { return "SignatureField"; }
+        if (type === "Initial" || type === "InitialField") { return "InitialField"; }
+        if (type === "Listbox" || type === "ListBoxField") { return "ListBox"; }
+        if (type === "PasswordField" || type === "Password") { return "Password"; }
+        if (type === "Radio") { return "RadioButton"; }
+        return type;
+    }
+
+    function fdDesignerFieldType(fieldType) {
+        return (fieldType === "DateField" || fieldType === "TimeField") ? "Textbox" : fieldType;
+    }
+
+    function fdIsGeneratedFieldName(name) {
+        return /^(Textbox|Password|CheckBox|RadioButton|DropDown|ListBox|SignatureField|InitialField|Barcode|ButtonField|DateField|TimeField)\d+$/.test(name || "");
+    }
+
+    function fdNextFieldName(fieldType) {
+        var prefix = fieldType || "Field";
+        var collections = fdViewer().formFieldCollections || [];
+        var maxIndex = 0;
+        for (var i = 0; i < collections.length; i++) {
+            var name = collections[i].name || "";
+            if (name.indexOf(prefix) === 0) {
+                var suffix = parseInt(name.substring(prefix.length), 10);
+                if (!isNaN(suffix) && suffix > maxIndex) { maxIndex = suffix; }
+            }
+        }
+        var candidate = prefix + (maxIndex + 1);
+        var exists = true;
+        while (exists) {
+            exists = false;
+            for (var j = 0; j < collections.length; j++) {
+                if (collections[j].name === candidate) {
+                    exists = true; maxIndex++; candidate = prefix + (maxIndex + 1); break;
+                }
+            }
+        }
+        return candidate;
+    }
+
+    function fdBuildOptionList(value) {
+        return fdSplitList(value).map(function (item, i) { return { itemName: item, itemValue: "item" + (i + 1) }; });
+    }
+
+    function fdOptionsToText(options) {
+        if (!options || !options.length) { return ""; }
+        return options.map(function (item) { return item.itemName || item.itemValue || ""; }).join(", ");
+    }
+
+    function fdBuildButtonActions() {
+        if (fdSel.buttonAction !== "GoTo") { return {}; }
+        var actions = {};
+        actions[fdSel.buttonActionTrigger || "mouseUp"] = {
+            action: "GoTo",
+            destinationPageNumber: fdSel.destinationPage || 1,
+            destinationLocation: { x: fdSel.actionX || 0, y: fdSel.actionY || 0 },
+            zoomValue: fdSel.zoomValue || 1
+        };
+        return actions;
+    }
+
+    function fdBoundsChanged() {
+        return fdSel.x !== fdOriginal.x || fdSel.y !== fdOriginal.y ||
+            fdSel.width !== fdOriginal.width || fdSel.height !== fdOriginal.height;
+    }
+
+    function fdApplyTypeSpecificConfig(cfg) {
+        cfg.pageNumber = fdSel.pageNumber;
+        switch (fdSel.fieldType) {
+            case "CheckBox":
+                cfg.isChecked = fdSel.isChecked;
+                break;
+            case "RadioButton":
+                cfg.isSelected = fdSel.isSelected;
+                break;
+            case "Barcode":
+                cfg.symbology = fdSel.symbology;
+                cfg.valueFormat = fdSel.valueFormat;
+                cfg.caption = fdSel.caption;
+                if (fdSel.valueFormat === "CustomValue") {
+                    cfg.customValue = fdSel.customValue;
+                } else {
+                    cfg.fields = fdSplitList(fdSel.barcodeFields);
+                    if (fdSel.valueFormat === "TabDelimited") { cfg.includeFieldNames = fdSel.includeFieldNames; }
+                }
+                break;
+            case "DropDown":
+            case "ListBox":
+                cfg.options = fdBuildOptionList(fdSel.optionsText);
+                delete cfg.value;
+                break;
+            case "ButtonField":
+                cfg.value = fdSel.buttonCaption || "Submit";
+                cfg.text = fdSel.buttonCaption || "Submit";
+                cfg.actions = fdBuildButtonActions();
+                break;
+            case "DateField":
+            case "TimeField":
+                cfg.isDateField = true;
+                cfg.color = fdSel.fontColor;
+                cfg.thickness = fdSel.borderWidth;
+                cfg.visibility = "visible";
+                cfg.isReadOnly = fdSel.isReadOnly;
+                cfg.isReadonly = fdSel.isReadOnly;
+                cfg.borderWidth = fdSel.borderWidth;
+                cfg.isPrint = true;
+                var pattern = fdSel.fieldType === "TimeField" ? (fdSel.timeFormat || "HH:MM") : (fdSel.dateFormat || "m/d/yy");
+                var formatName = fdSel.fieldType === "TimeField" ? "AFTime_FormatEx" : "AFDate_FormatEx";
+                cfg.actions = { format: { script: formatName + '("' + pattern + '")' } };
+                break;
+        }
+    }
+
+    function fdCollectionField(field) {
+        var collections = fdViewer().formFieldCollections || [];
+        for (var i = 0; i < collections.length; i++) {
+            var item = collections[i];
+            if (!item) { continue; }
+            if ((field.id && item.id === field.id) || (field.name && item.name === field.name)) { return item; }
+        }
+        return null;
+    }
+
+    function fdResolveField(field) {
+        var resolved = {};
+        Object.keys(field).forEach(function (k) { resolved[k] = field[k]; });
+        var entry = fdCollectionField(field);
+        if (entry) {
+            ["symbology", "valueFormat", "caption", "fields", "includeFieldNames", "customValue"].forEach(function (key) {
+                if (entry[key] !== undefined) { resolved[key] = entry[key]; }
+            });
+            if (entry.options && !resolved.options) { resolved.options = entry.options; }
+        }
+        var live = fdViewer().nameTable && fdViewer().nameTable[field.id];
+        if (live) {
+            if (live.isDateField !== undefined) { resolved.isDateField = live.isDateField; }
+            if (live.actions) { resolved.actions = live.actions; }
+        }
+        return resolved;
+    }
+
+    function fdFormatScriptFrom(source) {
+        if (!source || !source.actions || !source.actions.format) { return ""; }
+        return source.actions.format.script || "";
+    }
+
+    function fdReadFormatPattern(script) {
+        var match = /FormatEx\("([^"]*)"\)/.exec(script || "");
+        return match ? match[1] : "";
+    }
+
+    function fdReadButtonSettings(field, target) {
+        var source = fdCollectionField(field);
+        var actions = (source && source.actions) || field.actions || {};
+        var chosen = "mouseUp";
+        for (var i = 0; i < fdButtonActionTriggers.length; i++) {
+            if (actions[fdButtonActionTriggers[i]] && actions[fdButtonActionTriggers[i]].action) {
+                chosen = fdButtonActionTriggers[i];
+                break;
+            }
+        }
+        var action = actions[chosen] || {};
+        var actionName = action.action ? action.action.toString() : "None";
+        target.buttonActionTrigger = chosen;
+        target.buttonAction = actionName === "GoTo" ? "GoTo" : "None";
+        target.destinationPage = action.destinationPageNumber || 1;
+        target.actionX = action.destinationLocation ? action.destinationLocation.x : 100;
+        target.actionY = action.destinationLocation ? action.destinationLocation.y : 100;
+        target.zoomValue = action.zoomValue || 1;
+    }
+
+    function onFormFieldSelected(args) {
+        if (!args.field) { return; }
+        var field = fdResolveField(args.field);
+        var next = {};
+        Object.keys(fdSel).forEach(function (k) { next[k] = fdSel[k]; });
+        next.fieldSelected = true;
+        next.fieldType = fdNormalizeFieldType(field);
+        next.fieldName = field.name;
+        next.fieldId = field.id;
+        next.pageNumber = field.pageNumber + 1;
+        next.x = field.bounds.x;
+        next.y = field.bounds.y;
+        next.width = field.bounds.width;
+        next.height = field.bounds.height;
+        next.isRequired = field.isRequired;
+        next.isReadOnly = field.isReadonly;
+        next.tooltip = field.tooltip;
+        next.backgroundColor = field.backgroundColor;
+        next.borderColor = field.borderColor;
+        next.fontFamily = field.fontFamily;
+        next.fontSize = field.fontSize;
+        next.fontColor = field.color;
+        next.textAlign = field.alignment;
+        next.borderWidth = field.thickness;
+        next.defaultValue = field.value;
+        next.isSelected = field.isSelected;
+        if (field.formFieldAnnotationType === "Checkbox") { next.isChecked = field.isChecked || false; }
+        if (field.formFieldAnnotationType === "RadioButton") { next.isSelected = field.isSelected || false; }
+        if (next.fieldType === "Barcode") {
+            next.symbology = field.symbology || next.symbology;
+            next.valueFormat = field.valueFormat || next.valueFormat;
+            next.barcodeFields = (field.fields || []).join(", ");
+            next.customValue = field.customValue || "";
+            next.includeFieldNames = field.includeFieldNames === true;
+            next.caption = field.caption || "";
+        }
+        if (next.fieldType === "DropDown" || next.fieldType === "ListBox") {
+            next.optionsText = fdOptionsToText(field.options);
+        }
+        if (next.fieldType === "ButtonField") {
+            next.buttonCaption = field.value || field.text || next.buttonCaption;
+            fdReadButtonSettings(field, next);
+        }
+        if (next.fieldType === "DateField" || next.fieldType === "TimeField") {
+            var pattern = fdReadFormatPattern(fdFormatScriptFrom(fdCollectionField(field)) || fdFormatScriptFrom(field));
+            if (next.fieldType === "TimeField") { next.timeFormat = pattern || "HH:MM"; }
+            else { next.dateFormat = pattern || "m/d/yy"; }
+        }
+        fdOriginal = {};
+        Object.keys(next).forEach(function (k) { fdOriginal[k] = next[k]; });
+        fdSel = next;
+        fdSyncPageNumberLimit();
+        fdSyncPanel();
+        fdExpandAll();
+    }
+
+    function onFormFieldUnSelected() {
+        fdSel.fieldSelected = false;
+        fdSyncPageNumberLimit();
+        fdRefreshButtons();
+    }
+
+    function onFormFieldPropertyChanged() {
+        fdSyncPageNumberLimit();
+    }
+
+    function fdBaseConfig() {
+        var cfg = {
+            name: fdSel.fieldName,
+            isRequired: fdSel.isRequired,
+            isReadOnly: fdSel.isReadOnly,
+            isReadonly: fdSel.isReadOnly,
+            tooltip: fdSel.tooltip,
+            backgroundColor: fdSel.backgroundColor,
+            borderColor: fdSel.borderColor,
+            fontFamily: fdSel.fontFamily,
+            fontSize: fdSel.fontSize,
+            color: fdSel.fontColor,
+            alignment: fdSel.textAlign,
+            thickness: fdSel.borderWidth,
+            borderWidth: fdSel.borderWidth
+        };
+        if (fdSel.defaultValue) { cfg.value = fdSel.defaultValue; }
+        return cfg;
+    }
+
+    function fdBounds() {
+        return { X: fdSel.x, Y: fdSel.y, Width: fdSel.width, Height: fdSel.height };
+    }
+
+    function fdHandleAddField() {
+        var cfg = fdBaseConfig();
+        cfg.bounds = fdBounds();
+        fdApplyTypeSpecificConfig(cfg);
+        fdViewer().formDesignerModule.addFormField(fdDesignerFieldType(fdSel.fieldType), cfg);
+        fdSel.fieldName = fdNextFieldName(fdSel.fieldType);
+        fdSyncPanel();
+    }
+
+    function fdHandleUpdateField() {
+        if (!fdSel.fieldId) { return; }
+        var cfg = fdBaseConfig();
+        if (fdBoundsChanged()) { cfg.bounds = fdBounds(); }
+        fdApplyTypeSpecificConfig(cfg);
+        fdViewer().formDesignerModule.updateFormField(fdSel.fieldId, cfg);
+    }
+
+    function fdHandleReset() {
+        var defaults = fdDefaultFieldProperties();
+        defaults.fieldName = fdNextFieldName(defaults.fieldType);
+        fdSel = defaults;
+        fdOriginal = fdDefaultFieldProperties();
+        fdOriginal.fieldName = defaults.fieldName;
+        fdSyncPageNumberLimit();
+        fdSyncPanel();
+    }
+
+    function fdHandleFieldTypeChange(value) {
+        if (!fdUserTypeChange) {
+            return;
+        }
+
+        var viewer = fdViewer();
+        var existingNames = (viewer && viewer.formFieldCollections) || [];
+        existingNames = existingNames.map(function (f) { return f.name; })
+            .filter(function (name) { return name && name !== fdSel.fieldName; });
+        var typeDefaults = fdFieldTypeDefaults[value] || {};
+
+        var shouldGenerateName = !fdSel.fieldSelected || fdIsGeneratedFieldNameForType(fdSel.fieldName, fdSel.fieldType);
+        var newFieldName = shouldGenerateName ? fdNextFieldName(value) : fdSel.fieldName;
+        var newField = {};
+        Object.keys(fdDefaultFieldProperties()).forEach(function (k) { newField[k] = fdDefaultFieldProperties()[k]; });
+        Object.keys(typeDefaults).forEach(function (k) { newField[k] = typeDefaults[k]; });
+        newField.fieldType = value;
+        newField.fieldName = newFieldName;
+        newField.fieldId = fdSel.fieldId;
+        newField.pageNumber = fdSel.pageNumber;
+        newField.fieldSelected = fdSel.fieldSelected;
+
+        fdSel = newField;
+        fdSyncPanel();
+        fdExpandAll();
+    }
+
+    var fdSectionIds = ['fdPositionSection', 'fdBehaviorSection', 'fdContentSection', 'fdBarcodeSection', 'fdButtonSection'];
+
+    var fdInitDone = false;
+
+    function fdInitPanel() {
+        if (fdInitDone) { return; }
+        var accItems = document.querySelectorAll('#fdAccordion .e-acrdn-item');
+        var ready = accItems.length >= fdSectionIds.length && !!document.getElementById('fdStaging');
+        for (var i = 0; ready && i < fdSectionIds.length; i++) {
+            ready = !!accItems[i].querySelector('.e-acrdn-content') && !!document.getElementById(fdSectionIds[i]);
+        }
+        if (!ready || !fdC('xPosition') || !fdC('addFieldButton')) {
+            setTimeout(fdInitPanel, 50);
+            return;
+        }
+        fdInitDone = true;
+        // Move the MVC helper sections into the accordion panels; the controls keep their instances.
+        for (var j = 0; j < fdSectionIds.length; j++) {
+            var panel = accItems[j].querySelector('.e-acrdn-content');
+            panel.innerHTML = '';
+            panel.appendChild(document.getElementById(fdSectionIds[j]));
+        }
+        fdApplyVisibility();
+        fdOn('fieldType', function (args) {
+            if (!fdSuspend && !fdSyncingPanel) {
+                fdUserTypeChange = true;
+                fdHandleFieldTypeChange(args.value);
+                fdUserTypeChange = false;
+            }
+        });
+        fdBindText('fieldName', 'fieldName');
+        fdOn('pageNumber', function (args) {
+            fdSel.pageNumber = Math.min(Math.max(Math.round(args.value || 1), 1), fdPageCount());
+            fdSuspend = true; fdC('pageNumber').value = fdSel.pageNumber; fdSuspend = false;
+            fdRefreshButtons();
+        });
+        fdBindNumber('xPosition', 'x', true);
+        fdBindNumber('yPosition', 'y', true);
+        fdBindNumber('width', 'width', true);
+        fdBindNumber('height', 'height', true);
+        fdBindSwitch('isRequired', 'isRequired');
+        fdBindSwitch('isReadOnly', 'isReadOnly');
+        fdBindSwitch('isChecked', 'isChecked');
+        fdBindSwitch('isRadioSelected', 'isSelected');
+        fdBindText('defaultValue', 'defaultValue');
+        fdBindText('fieldOptions', 'optionsText');
+        fdBindDrop('dateFormat', 'dateFormat');
+        fdBindDrop('timeFormat', 'timeFormat');
+        fdBindDrop('fontFamily', 'fontFamily');
+        fdBindNumber('fontSize', 'fontSize', true);
+        fdBindColor('fontColor', 'fontColor');
+        fdBindDrop('textAlignment', 'textAlign');
+        fdBindColor('bgColor', 'backgroundColor');
+        fdBindColor('borderColor', 'borderColor');
+        fdBindNumber('borderWidth', 'borderWidth', true);
+        fdBindText('tooltip', 'tooltip');
+        fdBindDrop('barcodeSymbology', 'symbology');
+        fdBindDrop('barcodeValueFormat', 'valueFormat', function () { fdShow('rowCustomValue', fdSel.valueFormat === "CustomValue"); });
+        fdOn('barcodeFields', function (args) { fdSel.barcodeFields = (args.value || []).join(', '); });
+        fdBindText('barcodeCustomValue', 'customValue');
+        fdBindSwitch('includeFieldNames', 'includeFieldNames');
+        fdBindText('barcodeCaption', 'caption');
+        fdBindText('buttonCaption', 'buttonCaption');
+        fdBindDrop('buttonActionTrigger', 'buttonActionTrigger');
+        fdBindDrop('buttonAction', 'buttonAction', function () { fdShow('rowGoTo', fdSel.buttonAction === "GoTo"); });
+        fdBindNumber('destinationPage', 'destinationPage', true);
+        fdBindNumber('actionX', 'actionX', true);
+        fdBindNumber('actionY', 'actionY', true);
+        fdBindNumber('zoomValue', 'zoomValue', false);
+        fdSyncPageNumberLimit();
+        fdSyncPanel();
+    }
+</script>
+
+
+<script type="text/javascript">
+    // The sample browser injects this page after window load, so start the panel setup right away.
+    // fdInitPanel polls until the MVC helper controls and the accordion panels exist.
+    fdInitPanel();
+
+    function documentLoaded(arg) {
+        var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+        if (arg.documentName === 'form-designer-v1.pdf') {
+            viewer.formDesignerModule.addFormField('Textbox', {
+                name: 'First Name',
+                bounds: { X: 146, Y: 229, Width: 150, Height: 24 },
+            });
+            viewer.formDesignerModule.addFormField('Textbox', {
+                name: 'Middle Name',
+                bounds: { X: 338, Y: 229, Width: 150, Height: 24 },
+            });
+            viewer.formDesignerModule.addFormField('Textbox', {
+                name: 'Last Name',
+                bounds: { X: 530, Y: 229, Width: 150, Height: 24 },
+            });
+            viewer.formDesignerModule.addFormField('RadioButton', {
+                bounds: { X: 148, Y: 289, Width: 18, Height: 18 },
+                name: 'Gender',
+                isSelected: false,
+            });
+            viewer.formDesignerModule.addFormField('RadioButton', {
+                bounds: { X: 292, Y: 289, Width: 18, Height: 18 },
+                name: 'Gender',
+                isSelected: false,
+            });
+            viewer.formDesignerModule.addFormField('Textbox', {
+                name: 'Date of Birth',
+                bounds: { X: 146, Y: 325, Width: 200, Height: 24 },
+                pageNumber: 1,
+                isDateField: true,
+                actions: {
+                    format: { script: 'AFDate_FormatEx("mm/dd/yyyy")' },
+                },
+            });
+            viewer.formDesignerModule.addFormField('InitialField', {
+                name: 'Agree',
+                bounds: { X: 148, Y: 408, Width: 200, Height: 43 },
+            });
+            viewer.formDesignerModule.addFormField('InitialField', {
+                name: 'Do Not Agree',
+                bounds: { X: 148, Y: 466, Width: 200, Height: 43 },
+            });
+            viewer.formDesignerModule.addFormField('CheckBox', {
+                name: 'Text Message',
+                bounds: { X: 56, Y: 664, Width: 20, Height: 20 },
+                isChecked: false,
+            });
+            viewer.formDesignerModule.addFormField('CheckBox', {
+                name: 'Email',
+                bounds: { X: 242, Y: 664, Width: 20, Height: 20 },
+                isChecked: false,
+            });
+            viewer.formDesignerModule.addFormField('CheckBox', {
+                name: 'Appointment Reminder',
+                bounds: { X: 56, Y: 740, Width: 20, Height: 20 },
+                isChecked: false,
+            });
+            viewer.formDesignerModule.addFormField('CheckBox', {
+                name: 'Request for Customerservice',
+                bounds: { X: 56, Y: 778, Width: 20, Height: 20 },
+                isChecked: false,
+            });
+            viewer.formDesignerModule.addFormField('CheckBox', {
+                name: 'Information Billing',
+                bounds: { X: 290, Y: 740, Width: 20, Height: 20 },
+                isChecked: false,
+            });
+            viewer.formDesignerModule.addFormField('Textbox', {
+                name: 'My Email',
+                bounds: { X: 146, Y: 850, Width: 200, Height: 24 },
+            });
+            viewer.formDesignerModule.addFormField('Textbox', {
+                name: 'My Phone',
+                bounds: { X: 482, Y: 850, Width: 200, Height: 24 },
+            });
+            viewer.formDesignerModule.addFormField('SignatureField', {
+                name: 'Sign',
+                bounds: { X: 57, Y: 923, Width: 200, Height: 43 },
+            });
+            viewer.formDesignerModule.addFormField('Textbox', {
+                name: 'Date of Signature',
+                bounds: { X: 500, Y: 890, Width: 200, Height: 24 },
+                pageNumber: 1,
+                isDateField: true,
+                actions: {
+                    format: { script: 'AFDate_FormatEx("mm/dd/yyyy")' },
+                },
+            });
+
+            viewer.formDesignerModule.addFormField('Barcode', {
+                name: 'Contact Details',
+                bounds: { X: 200, Y: 980, Width: 140, Height: 70 },
+                pageNumber: 1,
+                fields: ['My Email', 'My Phone'],
+                caption: 'Contact Details',
+                symbology: 'QRCode',
+                valueFormat: 'TabDelimited',
+                tooltip: 'Scan to view the Contact Details',
+            });
+            viewer.formDesignerModule.addFormField('ButtonField', {
+                name: 'Scroll to Top',
+                pageNumber: 1,
+                bounds: { X: 650, Y: 990, Width: 120, Height: 32 },
+                value: 'Scroll to Top',
+                text: 'Scroll to Top',
+                tooltip: 'Scroll to Top',
+                actions: {
+                    mouseUp: {
+                        action: 'GoTo',
+                        destinationPageNumber: 1,
+                        destinationLocation: { x: 100, y: 100 },
+                        zoomValue: 1,
+                    },
+                },
+            });
+        }
+        fdSyncPageNumberLimit();
+    }
+
+    function validateFormFields(args) {
+        var viewer = document.getElementById('pdfviewer').ej2_instances[0];
+        var errorMessage = "Required Field(s): ";
+        var forms = viewer.formFieldCollections;
+        var flag = false;
+        var radioGroupName = "";
+        for (var i = 0; i < forms.length; i++) {
+            var text = "";
+            if (forms[i].isRequired == true) {
+                if (forms[i].type.toString() == "Checkbox" && forms[i].isChecked == false) {
+                    text = forms[i].name;
+                }
+                else if (forms[i].type == "RadioButton" && flag == false) {
+                    radioGroupName = forms[i].name;
+                    if (forms[i].isSelected == true)
+                        flag = true;
+                }
+                else if (forms[i].type.toString() != "Checkbox" && forms[i].type != "RadioButton" && forms[i].value == "") {
+                    text = forms[i].name;
+                }
+                if (text != "") {
+                    if (errorMessage == "Required Field(s): ") {
+                        errorMessage += text;
+                    }
+                    else {
+                        errorMessage += ", " + text;
+                    }
+                }
+            }
+        }
+        if (!flag && radioGroupName != "") {
+            if (errorMessage == "Required Field(s): ")
+                errorMessage += radioGroupName;
+            else
+                errorMessage += ", " + radioGroupName;
+        }
+        if (errorMessage != "Required Field(s): ") {
+            viewer.showNotificationPopup(errorMessage);
+        }
+    }
+</script>
+
+@section Title{
+                    <title>ASP.NET MVC PDF Viewer Form Designer Example - Syncfusion Demos</title> 
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>Example of Form Designer in ASP.NET MVC PDF Viewer Control</h1>
+                }

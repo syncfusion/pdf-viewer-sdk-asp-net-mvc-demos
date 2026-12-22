@@ -1,0 +1,35 @@
+{
+  "lockVersion": 1,
+  "harnessVersion": "1.0",
+  "contractVersion": "1.0",
+  "generatedAt": "2026-10-21T12:01:37+00:00",
+  "profile": "aspnetmvc-samples",
+  "overlays": [],
+  "tier": "L0",
+  "fingerprint": "448ad2f9945a97bea8f761dfbaa11bed",
+  "manifests": [
+    "EJ2MVCSampleBrowser.csproj",
+    "EJ2MVCSampleBrowser.sln",
+    "package.json"
+  ],
+  "configSha256": "10ae8d8e11bb50b485634be48a6d9dc15d1d6bf4aaf72f13806d58bf7152e431",
+  "gateIds": [
+    "01-structure",
+    "01b-harness-verify",
+    "05-build"
+  ],
+  "tools": {
+    "harness-script": {
+      "status": "ok",
+      "version": "Python 3.13.16"
+    },
+    "dotnet": {
+      "status": "ok",
+      "version": "10.0.401"
+    }
+  },
+  "ratchetFloors": {},
+  "knowledge": {},
+  "python": "3.13.16",
+  "git": "55712226ce4960fff3ca35de7d50f94c7387753b"
+}

@@ -1,0 +1,82 @@
+# Harness contract for @syncfusion/ej2-pdfviewer-aspmvc-samples.
+# ASP.NET MVC 5 sample browser. Tier L0: no test, coverage, or mutation gates.
+# No TDD. Bugs are reproduced and verified manually. Never claim "tests pass".
+
+harnessVersion: "1.0"
+profile: aspnetmvc-samples
+overlays: []
+tier: L0
+
+loop:
+  maxActive: 1
+  maxVerifying: 3
+  reviewBlocksPick: true
+  requireEvidenceForDone: true
+  verifyRetryLimit: 3
+
+lanes:
+  inner:
+    budgetSeconds: 1800
+  outer:
+    budgetSeconds: 1800
+
+commands:
+  install: null
+  lint: null
+  typecheck: null
+  build: dotnet build EJ2MVCSampleBrowser.csproj
+  assetRefresh: gulp mvc-version-update
+
+gates:
+  - id: 01-structure
+    tier: L0
+    lane: inner
+    claim: "required sample paths and registry JSON exist"
+    tool: harness-script
+    license: "n/a (harness)"
+    command: python .agent/bin/sample_gates.py 01
+    versionCommand: python3 --version
+    parser: exitcode
+    threshold: exit == 0
+    blocking: true
+    timeoutSeconds: 60
+    installHint: "python3"
+    docs: .agent/bin/sample_gates.py
+    rationale: >
+      Samples live in Views/PdfViewer paired with Controllers/PdfViewer.
+      sampleOrder.json must parse. Missing paths are a real failure.
+
+  - id: 01b-harness-verify
+    tier: L0
+    lane: inner
+    claim: "control plane integrity and cross-references verify"
+    tool: harness-script
+    license: "n/a (harness)"
+    command: python .agent/bin/harness.py verify
+    versionCommand: python3 --version
+    parser: exitcode
+    threshold: exit == 0
+    blocking: true
+    timeoutSeconds: 120
+    installHint: "python3; harness.py cp-lock after control-plane edits"
+    docs: .agent/bin/harness.py
+    rationale: >
+      Stops an agent from quietly deleting a workflow or policy the router still names.
+
+  - id: 05-build
+    tier: L0
+    lane: inner
+    claim: "the MVC project builds"
+    tool: dotnet
+    license: "MIT"
+    command: dotnet build EJ2MVCSampleBrowser.csproj
+    versionCommand: dotnet --version
+    parser: exitcode
+    threshold: exit == 0
+    blocking: true
+    timeoutSeconds: 600
+    installHint: "Visual Studio web targets or a host that provides Microsoft.WebApplication.targets. Do not rewrite the csproj to force a pass."
+    docs: EJ2MVCSampleBrowser.csproj
+    rationale: >
+      Confirmed build command for this repo. Lint and typecheck scripts are absent
+      and are not invented. A failed or unrun build is FAIL or NOT RUN, never PASS.

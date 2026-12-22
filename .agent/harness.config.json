@@ -1,0 +1,33 @@
+{
+  "repo": "ej2-pdfviewer-aspmvc-samples",
+  "framework": "aspnetmvc",
+  "packageManager": "nuget+npm",
+  "nugetManifest": "packages.config",
+  "nugetPrefix": "Syncfusion.AspNetMvc.",
+  "lockPolicy": "absent-by-policy",
+  "buildRequiresNodeModules": false,
+  "requiredPaths": [
+    "package.json",
+    "EJ2MVCSampleBrowser.csproj",
+    "Views/PdfViewer",
+    "Controllers/PdfViewer",
+    "App_Start/RouteConfig.cs",
+    "gulpfile.js"
+  ],
+  "registryFiles": [
+    "Scripts/sampleOrder.json"
+  ],
+  "samples": null,
+  "syncfusionScope": "@syncfusion/",
+  "versionExempt": [
+    "@syncfusion/ej2-staging"
+  ],
+  "commands": {
+    "install": null,
+    "lint": null,
+    "typecheck": null,
+    "build": "dotnet build EJ2MVCSampleBrowser.csproj"
+  },
+  "buildOutputs": [],
+  "notes": "package-lock.json is gitignored and absent. Lint and typecheck scripts are absent. Sample registration is controller+view convention, not a per-sample JSON list. NuGet packages are in packages.config at Syncfusion 100.2.1."
+}

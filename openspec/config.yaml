@@ -1,0 +1,165 @@
+schema: spec-driven
+
+context: |
+	Project: EJ2 PDF Viewer ASP.NET MVC Sample Browser.
+	Runtime model: Each sample is implemented as a Razor view under Views/PdfViewer/ and documents a behavior-focused spec under openspec/specs/<sample-id>/spec.md.
+	Spec requirements:
+		- Each spec uses the strict 9-section markdown template.
+		- The spec header includes: > **Status:** complete
+		- No TODO markers or placeholders are allowed inside specs.
+
+samples:
+	- id: default
+		name: Default Functionalities
+		category: PDF Viewer
+		file: Views/PdfViewer/Default.cshtml
+		spec: openspec/specs/default/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: readonly
+		name: Read-Only
+		category: Document Security
+		file: Views/PdfViewer/ReadOnly.cshtml
+		spec: openspec/specs/readonly/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: documentlist
+		name: Document List
+		category: File Management
+		file: Views/PdfViewer/DocumentList.cshtml
+		spec: openspec/specs/documentlist/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: multiformatviewer
+		name: Multi-Format Viewer
+		category: File Management
+		file: Views/PdfViewer/MultiFormatViewer.cshtml
+		spec: openspec/specs/multiformatviewer/spec.md
+		mode: server-required
+		hideOnDevice: false
+
+	- id: organizepages
+		name: Organize Pages
+		category: Editor
+		file: Views/PdfViewer/OrganizePages.cshtml
+		spec: openspec/specs/organizepages/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: redaction
+		name: Redaction
+		category: Editor
+		file: Views/PdfViewer/Redaction.cshtml
+		spec: openspec/specs/redaction/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: customtoolbar
+		name: Toolbar
+		category: Customization
+		file: Views/PdfViewer/CustomToolbar.cshtml
+		spec: openspec/specs/customtoolbar/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: contextmenu
+		name: Context Menu
+		category: Customization
+		file: Views/PdfViewer/ContextMenu.cshtml
+		spec: openspec/specs/contextmenu/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: righttoleft
+		name: Right To Left
+		category: Localization
+		file: Views/PdfViewer/RightToLeft.cshtml
+		spec: openspec/specs/righttoleft/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: formfilling
+		name: Form Filling
+		category: PDF Form
+		file: Views/PdfViewer/FormFilling.cshtml
+		spec: openspec/specs/formfilling/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: formdesigner
+		name: Form Designer
+		category: PDF Form
+		file: Views/PdfViewer/FormDesigner.cshtml
+		spec: openspec/specs/formdesigner/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: esigningformdesigner
+		name: eSigning Form Designer
+		category: PDF Form
+		file: Views/PdfViewer/ESigningFormDesigner.cshtml
+		spec: openspec/specs/esigningformdesigner/spec.md
+		mode: standalone
+		hideOnDevice: true
+
+	- id: esigningpdfforms
+		name: eSigning PDF Forms
+		category: PDF Form
+		file: Views/PdfViewer/ESigningPdfForms.cshtml
+		spec: openspec/specs/esigningpdfforms/spec.md
+		mode: server-required
+		hideOnDevice: false
+
+	- id: annotations
+		name: Annotations
+		category: Annotation
+		file: Views/PdfViewer/Annotations.cshtml
+		spec: openspec/specs/annotations/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: programmaticoperations
+		name: Programmatic Operations
+		category: Annotation
+		file: Views/PdfViewer/ProgrammaticOperations.cshtml
+		spec: openspec/specs/programmaticoperations/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: handwrittensignature
+		name: Handwritten Signature
+		category: Signature
+		file: Views/PdfViewer/HandwrittenSignature.cshtml
+		spec: openspec/specs/handwrittensignature/spec.md
+		mode: standalone
+		hideOnDevice: false
+
+	- id: invisibledigitalsignature
+		name: Invisible Digital Signature
+		category: Signature
+		file: Views/PdfViewer/InvisibleDigitalSignature.cshtml
+		spec: openspec/specs/invisibledigitalsignature/spec.md
+		mode: server-required
+		hideOnDevice: false
+
+	- id: visibledigitalsignature
+		name: Visible Digital Signature
+		category: Signature
+		file: Views/PdfViewer/VisibleDigitalSignature.cshtml
+		spec: openspec/specs/visibledigitalsignature/spec.md
+		mode: server-required
+		hideOnDevice: false
+
+rules:
+	index:
+		file: openspec/specs/INDEX.md
+		columns: [Sample, Spec, Status, Mode]
+		statusSource: "> **Status:** complete"
+		rowCount: 18
+		modeValues: [standalone, server-required]
+		ordering:
+			source: Scripts/samplelist.js
+			sortKey: order

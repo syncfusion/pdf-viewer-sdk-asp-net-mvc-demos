@@ -1,0 +1,404 @@
+{
+  "lockVersion": 1,
+  "generatedAt": "2026-10-21T12:21:42+00:00",
+  "contractVersion": "1.0",
+  "counts": {
+    "workflows": 22,
+    "policies": 24,
+    "checklists": 1,
+    "templates": 16,
+    "skills": 2
+  },
+  "files": {
+    "workflows/api-change.md": {
+      "sha256": "f7ff52131db634b86636b42da0d80aa557b06848f9afd84753bb581a0d4863d1",
+      "kind": "workflow",
+      "id": "api-change",
+      "version": 1
+    },
+    "workflows/bug-fix-workflow.md": {
+      "sha256": "017f8c98904f390af02fa1ef7c6459fd6421c920ebbb5c1dc02665b684c1c51a",
+      "kind": "workflow",
+      "id": "bug-fix-workflow",
+      "version": null
+    },
+    "workflows/bugfix.md": {
+      "sha256": "d84ffd6ccd10cb7eb6a4e90788dc720147826dfa9ae419a350cb35eead62b4d5",
+      "kind": "workflow",
+      "id": "bugfix",
+      "version": 1
+    },
+    "workflows/code-reviewer.md": {
+      "sha256": "2b2b862b6faec57ab414c5f96b087d608774530589b5deb5f4622d0b303bbc0c",
+      "kind": "workflow",
+      "id": "code-reviewer",
+      "version": 1
+    },
+    "workflows/create-pr.md": {
+      "sha256": "1d367c4909ebc587c56a6543be90a6a90301d58b57fbab67c137297459a6ee28",
+      "kind": "workflow",
+      "id": "create-pr",
+      "version": 1
+    },
+    "workflows/dependency-maintenance-workflow.md": {
+      "sha256": "72296e2959db0c2ecde235a753827cf94b2a23e4ad24c1b6559ec359ee237f64",
+      "kind": "workflow",
+      "id": "dependency-maintenance-workflow",
+      "version": null
+    },
+    "workflows/dependency-upgrade.md": {
+      "sha256": "8fc9c464ea9604b589563f35ecb83d45917b4115c1c99eafb9b9af73e25b59be",
+      "kind": "workflow",
+      "id": "dependency-upgrade",
+      "version": 1
+    },
+    "workflows/docs-writer.md": {
+      "sha256": "07ef2defba026042261de4c1408eb33c6d59179717edf76e45a0c01bde078eb5",
+      "kind": "workflow",
+      "id": "docs-writer",
+      "version": 1
+    },
+    "workflows/documentation-workflow.md": {
+      "sha256": "a6df9b9b913e983c998522946f8ac3151341aaab8c0eebd3c1337ceb4315c931",
+      "kind": "workflow",
+      "id": "documentation-workflow",
+      "version": null
+    },
+    "workflows/escalation.md": {
+      "sha256": "88c87f0ce6be522e75501de8de316b0509e708336714a632c3e2b754ecbfb05d",
+      "kind": "workflow",
+      "id": "escalation",
+      "version": 1
+    },
+    "workflows/feature.md": {
+      "sha256": "93a02fe8f595a12e4b5709b8065dfbbd73df4ea1cdf62cd250264063f47a0e32",
+      "kind": "workflow",
+      "id": "feature",
+      "version": 1
+    },
+    "workflows/incident.md": {
+      "sha256": "e2f86e331a3fcca97b3fdf3c338e2b75ae9f3f900ae6f924952d1acb367ed1be",
+      "kind": "workflow",
+      "id": "incident",
+      "version": 1
+    },
+    "workflows/milestone.md": {
+      "sha256": "d44f70733028b135ade6ad5c62aea623ad05ccfd639bb757390cc55038065992",
+      "kind": "workflow",
+      "id": "milestone",
+      "version": 1
+    },
+    "workflows/new-sample-workflow.md": {
+      "sha256": "7f407859c398fef5bd2ca2bb20c36dd327c04da3e8f14aa2074f7697856d6f5b",
+      "kind": "workflow",
+      "id": "new-sample-workflow",
+      "version": null
+    },
+    "workflows/performance.md": {
+      "sha256": "5819ce8f0820a34817efbd7e087f7dc5773400f310ba64a1c24d8bbeb14c648a",
+      "kind": "workflow",
+      "id": "performance",
+      "version": 1
+    },
+    "workflows/refactor.md": {
+      "sha256": "e3731bf712397f2614da0042d70aa67f2397c7ae36f0af8107229ab6d2604da4",
+      "kind": "workflow",
+      "id": "refactor",
+      "version": 1
+    },
+    "workflows/release.md": {
+      "sha256": "de93793fbdc6f97cc0841b03d111cf601929ed03f550fd105fb78ed1bb0a56b3",
+      "kind": "workflow",
+      "id": "release",
+      "version": 1
+    },
+    "workflows/reviewer.md": {
+      "sha256": "bd853c4a1fb192571e469dc36e2289305226c36f59bec903f7976c09c4aaed1e",
+      "kind": "workflow",
+      "id": "reviewer",
+      "version": 1
+    },
+    "workflows/security.md": {
+      "sha256": "4ca265f1d107fff18568f374e66730a2fbbccdc81581eaa7971b8d0852187a1b",
+      "kind": "workflow",
+      "id": "security",
+      "version": 1
+    },
+    "workflows/session-handoff.md": {
+      "sha256": "614b0c79d468539c674a4243817cf213b60bc436a31893031a830dddf2a77ecf",
+      "kind": "workflow",
+      "id": "session-handoff",
+      "version": 1
+    },
+    "workflows/task-loop.md": {
+      "sha256": "50e25b3ba52854dc9a84a618b3ee51633f8ca26af5af9dc52ef15e4ae3cea7dc",
+      "kind": "workflow",
+      "id": "task-loop",
+      "version": 1
+    },
+    "workflows/test-backfill.md": {
+      "sha256": "7cab37f4b9c51238a783c9f950f980751a8ac06670fb27826ebdd0396fcd56af",
+      "kind": "workflow",
+      "id": "test-backfill",
+      "version": 1
+    },
+    "policies/autonomy-boundary.md": {
+      "sha256": "024ee6dfee4ff348a7023bfd16ba8ea79527a9907f1ac1312836ff5f70635f46",
+      "kind": "policy",
+      "id": "autonomy-boundary",
+      "version": 1
+    },
+    "policies/bounded-retry.md": {
+      "sha256": "e539675702f24592f53abaad66e7da505d896f634d989d867bfa89a118ec3273",
+      "kind": "policy",
+      "id": "bounded-retry",
+      "version": 1
+    },
+    "policies/branch-and-pr.md": {
+      "sha256": "916f7c790af049ce58f21a03fcabb8247c59f147324cb7b73e9c90d2eca6469c",
+      "kind": "policy",
+      "id": "branch-and-pr",
+      "version": 1
+    },
+    "policies/change-scope.md": {
+      "sha256": "9c0e7e1b24599db922f96aea093399f6f49c0a4eef2e855b3b4019c394accefb",
+      "kind": "policy",
+      "id": "change-scope",
+      "version": 1
+    },
+    "policies/cite-the-source.md": {
+      "sha256": "2d1e73e448eeee2ceb60e0ae70dd0d1bbcb8e86e608ada550219416aebbabf2f",
+      "kind": "policy",
+      "id": "cite-the-source",
+      "version": 1
+    },
+    "policies/containment-first.md": {
+      "sha256": "5190cca631836b866f1b25e3b5e3ef1c11e28794f63173d93b8daa19cd9c1549",
+      "kind": "policy",
+      "id": "containment-first",
+      "version": 1
+    },
+    "policies/context-before-source.md": {
+      "sha256": "8e00b6a5a704ea5ca1b3fdc61f5740541dcedd6030ff50a181c69ef4c018ac7b",
+      "kind": "policy",
+      "id": "context-before-source",
+      "version": 1
+    },
+    "policies/emit-do-not-creep.md": {
+      "sha256": "a366e8e2e745b2cf7d607973c4d8207a3adae1b914ef5aa1472b7a73a8a79172",
+      "kind": "policy",
+      "id": "emit-do-not-creep",
+      "version": 1
+    },
+    "policies/evidence-before-done.md": {
+      "sha256": "cd3c203a20e0877a13d9e5268b7207fa8f5e9fe12afbb2a387c40d665b3091c8",
+      "kind": "policy",
+      "id": "evidence-before-done",
+      "version": 1
+    },
+    "policies/gate-failure-ask-user.md": {
+      "sha256": "cd6e613f005b444142e4cc8bd600739193f0d8f43e796fcf8489fbdb58714475",
+      "kind": "policy",
+      "id": "gate-failure-ask-user",
+      "version": 1
+    },
+    "policies/gate-integrity.md": {
+      "sha256": "3c2b3118af38ff50a8def8d15c1761ce5d9654c84c7b256410a24f17b5b19393",
+      "kind": "policy",
+      "id": "gate-integrity",
+      "version": 1
+    },
+    "policies/least-privilege.md": {
+      "sha256": "f5e5fa25a576044f4d45f48b96b1fb5caaf3c69e0ee22acee6f518e2b34db77c",
+      "kind": "policy",
+      "id": "least-privilege",
+      "version": 1
+    },
+    "policies/matched-versions.md": {
+      "sha256": "7d8ab6aaba3317d69c5d153ec561f0533e86a0213626e662b848a475a802560e",
+      "kind": "policy",
+      "id": "matched-versions",
+      "version": 1
+    },
+    "policies/never-weaken.md": {
+      "sha256": "0dca9fbd0b5cbceef55fe3a1ef4b9c0db21ea796ac2b32debb081a00f7f9409d",
+      "kind": "policy",
+      "id": "never-weaken",
+      "version": 1
+    },
+    "policies/no-behaviour-change.md": {
+      "sha256": "54e5b914b49d3247d194047ceea7e0e46ec8f344223276c8418d4faaf5a36bfb",
+      "kind": "policy",
+      "id": "no-behaviour-change",
+      "version": 1
+    },
+    "policies/no-secrets-in-source.md": {
+      "sha256": "9146a5170f0db3ba0f930a6f3aab6253cd2f9979b3ade565935fecc3bac0aaf8",
+      "kind": "policy",
+      "id": "no-secrets-in-source",
+      "version": 1
+    },
+    "policies/not-run-is-not-pass.md": {
+      "sha256": "51ec2429d20228ba1ee1893ec9d33f6362afc13930085ba791bfaa1c35d188b6",
+      "kind": "policy",
+      "id": "not-run-is-not-pass",
+      "version": 1
+    },
+    "policies/one-task-in-flight.md": {
+      "sha256": "fd4ee5d2267a0ee1873655648f01ce0b41273da65fa5f209e85e5c1c06370356",
+      "kind": "policy",
+      "id": "one-task-in-flight",
+      "version": 1
+    },
+    "policies/public-api-stability.md": {
+      "sha256": "5342caad93d75d60f755600cbb25b65d0abb1fcdd939015abeb5403c43cbe6c4",
+      "kind": "policy",
+      "id": "public-api-stability",
+      "version": 1
+    },
+    "policies/reproduce-before-fix.md": {
+      "sha256": "04e55da1cdf9ac9e9eebc428004bd21da8983562f1360ca0a5a68ce4ea519c40",
+      "kind": "policy",
+      "id": "reproduce-before-fix",
+      "version": 1
+    },
+    "policies/requirement-fidelity.md": {
+      "sha256": "9121d66975ae33b4f9f825b0e43dd61f2422bfad1308f32ef892f50702e6109e",
+      "kind": "policy",
+      "id": "requirement-fidelity",
+      "version": 1
+    },
+    "policies/root-cause-not-symptom.md": {
+      "sha256": "5028a015d56a5a40223e70cf1123c325197654a5325133bf87bcf15ebceafecc",
+      "kind": "policy",
+      "id": "root-cause-not-symptom",
+      "version": 1
+    },
+    "policies/sandbox-branch-disposal.md": {
+      "sha256": "2c1e19365bb5c4f5be77460a33ef051a49b88a2ec603a90a96385cf1fa449975",
+      "kind": "policy",
+      "id": "sandbox-branch-disposal",
+      "version": 1
+    },
+    "policies/state-is-durable.md": {
+      "sha256": "a883d7f01264a2015269b2ae523f19acbcfc143c27b4cddf15f7e41b12fe5494",
+      "kind": "policy",
+      "id": "state-is-durable",
+      "version": 1
+    },
+    "checklists/definition-of-done.md": {
+      "sha256": "d52b982ff5e1607c914892edcbe05a3e7c2f6f38099325a7925cbef9d9476a29",
+      "kind": "checklist",
+      "id": "definition-of-done",
+      "version": 1
+    },
+    "templates/agent-auto-bug-fix.md": {
+      "sha256": "d12d7e2b7ff5e992932faaa1c0e16520c040b15b8336fbfedfd147875271b32c",
+      "kind": "agent",
+      "id": "auto-bug-fix",
+      "version": 1
+    },
+    "templates/agent-code-reviewer.md": {
+      "sha256": "5326e7e0e6e1dbdc5f5daa183ce584c0d43b9cac7ce9dab6870d90a22fdaa4ff",
+      "kind": "agent",
+      "id": "code-reviewer",
+      "version": 1
+    },
+    "templates/agent-create-pr.md": {
+      "sha256": "51fd0183bb6e7c0e0996e2a7b732afd47872abdbef0d8300f378c002a8f0dfc9",
+      "kind": "agent",
+      "id": "create-pr",
+      "version": 1
+    },
+    "templates/agent-docs-writer.md": {
+      "sha256": "5d5e30a5cc7479dd050a895af6bc15c6d14b9bc4d600fd01033738cf60f26f59",
+      "kind": "agent",
+      "id": "docs-writer",
+      "version": 1
+    },
+    "templates/agent-reviewer.md": {
+      "sha256": "ea7a137ce84bee606f7c5a986085fa896e17a7bfc6e38259b4a9a9279e1e3116",
+      "kind": "agent",
+      "id": "reviewer",
+      "version": 1
+    },
+    "templates/agent-root-cause-analyzer.md": {
+      "sha256": "80d9a0d7c5876f02f439a56e693b21330cd95ae903291299dd11aa975f101edc",
+      "kind": "agent",
+      "id": "root-cause-analyzer",
+      "version": 1
+    },
+    "templates/blocked-task.md": {
+      "sha256": "d52f347a93a0841940aaf1cff0ff1c6e3269e46f8c22f3fb3bf8381e46af303d",
+      "kind": "template",
+      "id": "blocked-task",
+      "version": 1
+    },
+    "templates/bug-report-template.md": {
+      "sha256": "e33f83b77b88234e84575b50b4abcd205975cd6d723bf74851e7564c1364a03b",
+      "kind": "template",
+      "id": "bug-report-template",
+      "version": 1
+    },
+    "templates/decision-required.md": {
+      "sha256": "8327976d321d2693316a178ed9afd6e3cadfc86e822b03e6e6c1eee83d009d66",
+      "kind": "template",
+      "id": "decision-required",
+      "version": 1
+    },
+    "templates/implementation-summary.md": {
+      "sha256": "18c0c014803adba3b279227b8f0b7be7a1602903976f6c6477ad976b68ef5077",
+      "kind": "template",
+      "id": "implementation-summary",
+      "version": 1
+    },
+    "templates/review-findings.md": {
+      "sha256": "fdaac864772fd56fe60841d4f9bdafb1616ef46af7ad98dd79518d4b997e83e8",
+      "kind": "template",
+      "id": "review-findings",
+      "version": 1
+    },
+    "templates/sample-template.md": {
+      "sha256": "4d96f4cf40bda2f12ef41ad2c6ac6991b79dd4f8b48f6f7d3b95ec9ad4cd915e",
+      "kind": "template",
+      "id": "sample-template",
+      "version": 1
+    },
+    "templates/session-handoff.md": {
+      "sha256": "6cc642a5527e0941c324e5de7432d4ddca2923c08dcf76f92ec8b69bd13ade1b",
+      "kind": "template",
+      "id": "session-handoff",
+      "version": 1
+    },
+    "templates/spec-leaf-v3.md": {
+      "sha256": "a937c1efb887408c9505a0d3c90dbab75802e90497d69bc2757d7ccc1f746cc8",
+      "kind": "template",
+      "id": "spec-leaf-v3",
+      "version": 1
+    },
+    "templates/spec-parent.md": {
+      "sha256": "a25a1b49ee2c05651e0f3e87adc4d9e52c1ff7111808a02314f1be74e5106006",
+      "kind": "template",
+      "id": "spec-parent",
+      "version": 1
+    },
+    "templates/task.md": {
+      "sha256": "ed64f95ec8944ffa4537324519c68d551aa7bf1c7e0330693fed9ce5489aafbb",
+      "kind": "template",
+      "id": "task",
+      "version": 1
+    },
+    "skills/SHARED-RULES.md": {
+      "sha256": "a79098a084afdd404f5075ac33ff0d163f3005f9c95e7b3e4896a001a0cb8b03",
+      "kind": "skill-rules",
+      "id": "shared-rules",
+      "version": 1
+    },
+    "skills/_catalog.md": {
+      "sha256": "2515134552964e694e2f93ec23c4fdd78dcd2dfb77386e830f0000ad136950f6",
+      "kind": "skill-catalog",
+      "id": "_catalog",
+      "version": 1
+    }
+  }
+}
