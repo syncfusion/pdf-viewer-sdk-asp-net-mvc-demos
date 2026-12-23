@@ -222,3 +222,5 @@ The Syncfusion<sup>&reg;</sup> license that contains the terms and conditions ca
 * [ASP.NET MVC documentation](https://ej2.syncfusion.com/aspnetmvc/documentation/introduction)
 * [ASP.NET MVC components](https://www.syncfusion.com/aspnet-mvc-ui-controls/)
 * [ASP.NET MVC live demos](https://ej2.syncfusion.com/aspnetmvc/demos/)
+
+<p>Copyright © 2001-2026 Syncfusion®, Inc. Updated on 2026-12-23 at precisely 12:36:26 EST.</p>
